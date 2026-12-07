@@ -2,8 +2,8 @@
 {% load static %}
 
 {% comment %}
-Terminbuchung, vorerst nur Oberfläche: Die freien Zeiten erzeugt booking.js aus
-den Arbeitszeiten unten (data-hours), gebucht wird noch nichts. Siehe TODO.md.
+Terminbuchung: Die freien Zeiten liefert der Server (pages/booking.py, Arbeitszeiten
+minus belegte Termine im Google-Kalender). Gebucht wird noch nichts. Siehe TODO.md.
 
 Die Texte stehen vorerst hier im Template. Sie werden im Admin pflegbar, wenn
 die Buchung angeschlossen wird.
@@ -17,8 +17,8 @@ die Buchung angeschlossen wird.
         <p class="mt-3 text-muted">Wähl einen Termin, wir rufen dich an.<br>15 Minuten · kostenlos &amp; unverbindlich</p>
     </div>
 
-    {#  Mo–Fr, 9–12 und 13–17 Uhr, alle 30 Minuten. Format: Wochentage (1 = Mo); Zeitfenster. #}
-    <div class="mt-10" data-booking data-hours="1,2,3,4,5;09:00-12:00,13:00-17:00" data-step="30" data-weeks="6">
+    <div class="mt-10" data-booking data-slots-url="{% url 'booking_slots' %}">
+        <p data-booking-status role="status" class="mb-4 text-center text-sm text-muted">Freie Termine werden geladen …</p>
 
         {# ---------------- Schritt 1: Tag und Uhrzeit ---------------- #}
         <div data-booking-step="1">

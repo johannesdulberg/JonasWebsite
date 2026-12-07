@@ -2,13 +2,13 @@
 
 ## Beschlossen, noch nicht umgesetzt
 
-- [ ] **Terminbuchung anschließen.** Die Oberfläche steht (Tag und Uhrzeit
-  wählen, dann Name und Telefonnummer), gebucht wird noch nichts. Die freien
-  Zeiten rechnet bisher das JavaScript aus festen Arbeitszeiten (Mo–Fr,
-  9–12 und 13–17 Uhr, alle 30 Minuten, 6 Wochen im Voraus, im Template unter
-  `data-hours`). Offen: Arbeitszeiten im Admin pflegen, Kalender der
-  Assistentin nur lesend einbinden (ICS-Link), belegte Zeiten ausblenden,
-  Buchung speichern, Bestätigung per E-Mail an beide Seiten, Spam-Schutz.
+- [ ] **Terminbuchung anschließen.** Freie Zeiten kommen jetzt vom Server
+  (`pages/booking.py`, `/api/booking-slots/`): Arbeitszeiten (Mo–Fr, 9–12 und
+  13–17 Uhr, 30 Minuten, 6 Wochen) minus belegte Termine aus dem Google-Kalender
+  (`BOOKING_ICS_URL` in der .env, nur lesend, an den Browser gehen nur freie
+  Uhrzeiten). Offen: Arbeitszeiten im Admin pflegen, Buchung speichern (und
+  den gebuchten Termin sofort als belegt behandeln), Bestätigung per E-Mail an
+  beide Seiten, Spam-Schutz.
 - [ ] **Nachrichten-Formular anschließen.** Name, E-Mail, Nachricht; zeigt
   beim Absenden nur einen Hinweis. Offen: speichern und per E-Mail zustellen,
   Spam-Schutz ohne Fremddienst, Einwilligungs-Hinweis zum Datenschutz.

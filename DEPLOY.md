@@ -51,6 +51,9 @@ POSTGRES_PASSWORD=<zweiter Wert von oben>
 
 COMPOSE_FILE=compose.yaml:compose.server.yaml
 SITE_ADDRESS=164-90-10-20.sslip.io
+
+# optional: Google-Kalender für die Terminbuchung (geheime iCal-Adresse)
+BOOKING_ICS_URL=
 ```
 
 `COMPOSE_FILE` sorgt dafür, dass auf dem Server immer Caddy mitläuft und nie

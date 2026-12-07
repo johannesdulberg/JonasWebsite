@@ -1,48 +1,28 @@
-// Terminbuchung, vorerst nur Oberfläche.
+// Terminbuchung.
 //
-// Freie Zeiten entstehen aus den Arbeitszeiten in data-hours (z. B.
-// "1,2,3,4,5;09:00-12:00,13:00-17:00") im Abstand von data-step Minuten, für
-// die nächsten data-weeks Wochen. Vergangene Zeiten fallen weg, gebucht wird
-// noch nichts. Später liefert der Server die freien Zeiten.
+// Die freien Zeiten liefert der Server unter data-slots-url (Arbeitszeiten minus
+// belegte Termine im Kalender, siehe pages/booking.py), als
+// {"days": {"2026-12-08": ["09:00", "09:30", …], …}}. Gebucht wird noch nichts.
 (() => {
     const root = document.querySelector("[data-booking]");
     if (!root) return;
 
     const $ = (selector) => root.ownerDocument.querySelector(selector);
-    const [dayPart, rangePart] = root.dataset.hours.split(";");
-    const workdays = dayPart.split(",").map(Number); // 1 = Montag … 7 = Sonntag
-    const ranges = rangePart.split(",").map((range) => range.split("-").map((t) => {
-        const [h, m] = t.split(":").map(Number);
-        return h * 60 + m;
-    }));
-    const step = Number(root.dataset.step) || 30;
-    const weeks = Number(root.dataset.weeks) || 6;
+    const status = root.querySelector("[data-booking-status]");
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const lastDay = new Date(today);
-    lastDay.setDate(lastDay.getDate() + weeks * 7);
+    let lastDay = new Date(today);
+    let freeDays = {}; // "2026-12-08" -> [540, 570, …] (Minuten seit Mitternacht)
 
     const isoWeekday = (date) => ((date.getDay() + 6) % 7) + 1;
     const sameDay = (a, b) => a && b && a.toDateString() === b.toDateString();
     const pad = (n) => String(n).padStart(2, "0");
+    const isoDate = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
     const fmtTime = (minutes) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
     const fmtDay = (date) => date.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
 
-    const slotsFor = (date) => {
-        if (!workdays.includes(isoWeekday(date)) || date < today || date > lastDay) return [];
-        const now = new Date();
-        const times = [];
-        ranges.forEach(([start, end]) => {
-            for (let t = start; t + step <= end; t += step) {
-                const when = new Date(date);
-                when.setHours(0, t, 0, 0);
-                // Heute nur Zeiten, die mindestens eine Stunde in der Zukunft liegen.
-                if (when - now > 60 * 60 * 1000) times.push(t);
-            }
-        });
-        return times;
-    };
+    const slotsFor = (date) => (date && freeDays[isoDate(date)]) || [];
 
     let month = new Date(today.getFullYear(), today.getMonth(), 1);
     let chosenDay = null;
@@ -177,10 +157,38 @@
     });
 
     // Den ersten Monat mit freien Tagen zeigen (am Monatsende ist das der nächste).
-    const firstFree = new Date(today);
-    while (firstFree <= lastDay && !slotsFor(firstFree).length) firstFree.setDate(firstFree.getDate() + 1);
-    month = new Date(firstFree.getFullYear(), firstFree.getMonth(), 1);
+    const start = () => {
+        const firstFree = new Date(today);
+        while (firstFree <= lastDay && !slotsFor(firstFree).length) firstFree.setDate(firstFree.getDate() + 1);
+        month = new Date(firstFree.getFullYear(), firstFree.getMonth(), 1);
+        renderCalendar();
+        update();
+    };
 
-    renderCalendar();
-    update();
+    const setStatus = (text) => {
+        status.textContent = text;
+        status.hidden = !text;
+    };
+
+    toggles.calendar.disabled = true;
+    fetch(root.dataset.slotsUrl, { headers: { Accept: "application/json" } })
+        .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+        .then((data) => {
+            Object.entries(data.days || {}).forEach(([day, times]) => {
+                freeDays[day] = times.map((t) => {
+                    const [h, m] = t.split(":").map(Number);
+                    return h * 60 + m;
+                });
+                const [y, mo, d] = day.split("-").map(Number);
+                const date = new Date(y, mo - 1, d);
+                if (date > lastDay) lastDay = date;
+            });
+            toggles.calendar.disabled = false;
+            setStatus(Object.keys(freeDays).length ? "" : "Gerade sind keine Termine frei. Schreib uns gern eine Nachricht.");
+            start();
+        })
+        .catch(() => {
+            setStatus("Freie Termine können gerade nicht geladen werden. Schreib uns gern eine Nachricht.");
+            start();
+        });
 })();
