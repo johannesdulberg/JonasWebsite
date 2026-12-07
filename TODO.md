@@ -9,6 +9,22 @@
   Uhrzeiten). Offen: Arbeitszeiten im Admin pflegen, Buchung speichern (und
   den gebuchten Termin sofort als belegt behandeln), Bestätigung per E-Mail an
   beide Seiten, Spam-Schutz.
+- [ ] **Mailversand einrichten** (für Buchungsbestätigungen und das
+  Nachrichten-Formular). DigitalOcean sperrt bei neuen Droplets vermutlich die
+  SMTP-Ports, deshalb ein Versanddienst mit HTTP-API, z. B. Brevo (EU,
+  kostenloser Tarif). Schritte: klären, wo die DNS-Einstellungen von
+  jonasduelberg.com verwaltet werden (Wix-Konto → Domains, oder anderer
+  Anbieter); Brevo-Konto anlegen, Absender-Domain verifizieren (SPF/DKIM-
+  Einträge beim DNS eintragen, ändert nichts an der Wix-Seite); API-Key in die
+  .env. Bis dahin schreibt die Seite Mails nur ins Log.
+- [ ] **Entscheidungen für die Buchung:** Absender- und Empfängeradresse
+  (z. B. termine@jonasduelberg.com, Mail der Assistentin); dürfen Kunden per
+  Link absagen; Vorlaufzeit (bisher 1 Stunde) und Zeitraum (bisher 6 Wochen).
+- [ ] **Feiertage nicht buchbar machen:** gesetzliche Feiertage NRW
+  automatisch, dazu Heiligabend und Silvester.
+- [ ] **Kalender der Assistentin eintragen:** Zum Testen steht Johannes'
+  eigener Kalender in BOOKING_ICS_URL. Für den echten Betrieb die geheime
+  iCal-Adresse ihres Kalenders in die .env auf dem Server.
 - [ ] **Nachrichten-Formular anschließen.** Name, E-Mail, Nachricht; zeigt
   beim Absenden nur einen Hinweis. Offen: speichern und per E-Mail zustellen,
   Spam-Schutz ohne Fremddienst, Einwilligungs-Hinweis zum Datenschutz.
