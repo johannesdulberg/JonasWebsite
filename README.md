@@ -66,6 +66,8 @@ Seite: http://localhost:8080
 
 Vorher `docker compose down`, weil beide Varianten dieselben Containernamen benutzen. Die Daten bleiben erhalten.
 
+Für den echten Server mit HTTPS: siehe [DEPLOY.md](DEPLOY.md).
+
 ## Häufige Befehle
 
 | Zweck | Befehl |

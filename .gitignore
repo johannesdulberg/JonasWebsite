@@ -21,3 +21,6 @@ __pycache__/
 
 # Fotos der Wix-Seite (nur lokal)
 /wix_import/
+
+# Datenexporte (export-data.sh)
+/backup/
