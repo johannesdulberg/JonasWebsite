@@ -9,10 +9,21 @@
   Uhrzeiten). Offen: Arbeitszeiten im Admin pflegen, Buchung speichern (und
   den gebuchten Termin sofort als belegt behandeln), Bestätigung per E-Mail an
   beide Seiten, Spam-Schutz.
+- [ ] **Umzug von DigitalOcean zu netcup (VPS Lite 1).** Grund: DigitalOcean
+  sperrt ausgehend auch Port 587, damit gehen keine Mails über das eigene
+  Postfach; netcup ist günstiger und in Deutschland. Schritte: bei netcup
+  nachfragen, ob ausgehend Port 587 offen ist; VPS Lite 1 mit Ubuntu 24.04 und
+  SSH-Key bestellen; einrichten wie in DEPLOY.md (Docker, Firewall, Repo,
+  .env mit neuer IP in SITE_ADDRESS, DJANGO_ALLOWED_HOSTS usw., BOOKING_ICS_URL
+  übernehmen); Inhalte mit export-data.sh/import-data.sh übertragen (vom Mac,
+  solange auf dem DO-Server nichts im Admin geändert wurde, sonst vom
+  DO-Server); Port 587 auf dem neuen Server testen; danach beide
+  DigitalOcean-Droplets löschen.
 - [ ] **Mailversand einrichten** (für Buchungsbestätigungen und das
-  Nachrichten-Formular). DigitalOcean sperrt bei neuen Droplets vermutlich die
-  SMTP-Ports, deshalb ein Versanddienst mit HTTP-API, z. B. Brevo (EU,
-  kostenloser Tarif). Schritte: klären, wo die DNS-Einstellungen von
+  Nachrichten-Formular). Bevorzugt über das vorhandene Postfach des Bruders
+  (SMTP, Port 587), ohne zusätzlichen Dienst; geht erst nach dem Umzug zu
+  netcup (DigitalOcean sperrt die Mail-Ports). Fallback: Versanddienst mit
+  HTTP-API (z. B. Brevo, kostenlos aber mit "Sent with Brevo"-Fußzeile). Schritte: klären, wo die DNS-Einstellungen von
   jonasduelberg.com verwaltet werden (Wix-Konto → Domains, oder anderer
   Anbieter); Brevo-Konto anlegen, Absender-Domain verifizieren (SPF/DKIM-
   Einträge beim DNS eintragen, ändert nichts an der Wix-Seite); API-Key in die
