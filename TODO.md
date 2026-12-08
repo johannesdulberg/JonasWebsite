@@ -41,10 +41,8 @@
   Spam-Schutz ohne Fremddienst, Einwilligungs-Hinweis zum Datenschutz.
 - [ ] **Texte der Booking-Seite im Admin pflegbar machen.** Überschrift,
   Untertitel ("15 Minuten · kostenlos & unverbindlich") usw. stehen vorerst im
-  Template. Die alten Felder der Seite (Einleitung, Bildreihe, Überschrift
-  Kontakt) zeigt die neue Seite nicht mehr an; beim Anschließen ersetzen oder
-  löschen.
-
+  Template. (Die alten Felder Einleitung, Bildreihe und Überschrift Kontakt sind
+  entfernt, 08.12.2026; die leere Sammlung "Booking" im Admin löschen.)
 - [ ] **Inhalte für Video und Social.** Beide Seiten sind leere Textseiten.
 - [ ] **Cinemagramme wieder zeigen.** Sie lagen auf der alten Seite "Other",
   die mit der Foto-Bibliothek weggefallen ist. Die Videos sind noch unter

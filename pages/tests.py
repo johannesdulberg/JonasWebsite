@@ -90,18 +90,6 @@ class ImportTestCase(TestCase):
             + [source.image("other", tile=(160, 456)) for _ in range(2)]
             + [t("h2", "Leer")]
         )
-        source.pages["booking"] = [
-            t("p", "Verschiedene Projekte erfordern verschiedene Herangehensweisen."),
-            t("p", "Ich freu mich von Ihnen zu hören!"),
-            source.image("booking", tile=(121, 345), focal_point=(0.51, 0.3)),
-            source.image("booking", tile=(121, 345)),
-            t("h2", "Kontakt"),
-            t("p", "jemand@example.com"),
-            t("p", "+4915700000000"),
-            {"type": "field", "kind": "input", "input_type": "text", "name": "name", "label": "Name", "required": True},
-            t("p", "Danke! Die Nachricht wurde gesendet."),
-            t("button", "Send"),
-        ]
         source.pages["about"] = [
             t("p", "Fotografie war zunächst ein Hobby."),
             t("p", "Mehr auf Instagram.", 'Mehr auf <a href="https://instagram.com/example">Instagram</a>.'),
@@ -182,13 +170,6 @@ class ImportWixTests(ImportTestCase):
         output = self.run_import()
         home = self.site.root_page
 
-        booking = BookingPage.objects.get(slug="booking")
-        self.assertEqual(booking.strip_images.count(), 2)
-        self.assertIn("Ich freu mich", booking.intro)
-        for unwanted in ["example.com", "+4915700000000", "Kontakt", "gesendet", "Send"]:
-            self.assertNotIn(unwanted, booking.intro)
-        self.assertIn("Formularfelder bei Wix: Name", output)
-
         about = AboutPage.objects.get(slug="about")
         self.assertIn('<a href="https://instagram.com/example">Instagram</a>', about.body)
         self.assertIsNotNone(about.image)
@@ -225,7 +206,7 @@ class ImportWixTests(ImportTestCase):
         images, pages = Image.objects.count(), Page.objects.count()
 
         output = self.run_import()
-        self.assertEqual(output.count("unverändert"), 6)  # zwei Galerien der Startseite + vier Seiten
+        self.assertEqual(output.count("unverändert"), 5)  # zwei Galerien der Startseite + drei Seiten
         self.run_import("--neu")
         self.assertEqual((Image.objects.count(), Page.objects.count()), (images, pages))
         self.assertEqual(self.library().photos.count(), 10)

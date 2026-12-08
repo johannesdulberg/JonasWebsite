@@ -119,22 +119,12 @@ class AboutPage(Page):
 
 
 class BookingPage(Page):
-    """Kontaktseite: Einleitung, eine Bildreihe, Kontaktdaten und ein Formular.
+    """Terminbuchung und Nachrichtenformular.
 
-    Das Formular wird angezeigt, verschickt aber noch nichts (siehe TODO.md).
-    E-Mail und Telefon kommen aus Einstellungen -> Kopf- und Fußzeile.
+    Die Texte stehen vorerst im Template, die freien Zeiten liefert
+    pages/booking.py. E-Mail und Telefon kommen aus Einstellungen ->
+    Kopf- und Fußzeile.
     """
-
-    intro = RichTextField("Einleitung", blank=True, features=SIMPLE_FEATURES)
-    contact_heading = models.CharField("Überschrift Kontakt", max_length=80, default="Kontakt")
-
-    content_panels = Page.content_panels + [
-        FieldPanel("intro"),
-        MultipleChooserPanel(
-            "strip_images", heading="Bildreihe", label="Bild", chooser_field_name="image"
-        ),
-        FieldPanel("contact_heading"),
-    ]
 
     parent_page_types = ["home.HomePage"]
     subpage_types = []
@@ -142,26 +132,6 @@ class BookingPage(Page):
     class Meta:
         verbose_name = "Booking-Seite"
         verbose_name_plural = "Booking-Seiten"
-
-    def get_context(self, request, *args, **kwargs):
-        context = super().get_context(request, *args, **kwargs)
-        context["strip_images"] = image_specs.with_renditions(self.strip_images.all())
-        return context
-
-    def warm_renditions(self):
-        image_specs.warm(
-            [item.image for item in self.strip_images.select_related("image")],
-            image_specs.STRIP_SMALL,
-        )
-
-
-class BookingStripImage(Orderable):
-    page = ParentalKey(BookingPage, on_delete=models.CASCADE, related_name="strip_images")
-    image = models.ForeignKey(
-        get_image_model_string(), verbose_name="Bild", on_delete=models.CASCADE, related_name="+"
-    )
-
-    panels = [FieldPanel("image")]
 
 
 class StandardPage(Page):

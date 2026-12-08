@@ -31,7 +31,7 @@ from wagtail.models import Collection, Site
 from home.models import HomeBottomGalleryImage, HomePage, HomeTopGalleryImage
 from taggit.models import Tag
 
-from pages.models import BookingStripImage, LibraryFilter, LibraryPhoto
+from pages.models import LibraryFilter, LibraryPhoto
 from pages.setup import ensure_pages
 
 # Die beiden Galerien der Wix-Startseite in ihrer Reihenfolge.
@@ -108,7 +108,7 @@ ABOUT_TEXT = (
     '<a href="https://www.tiktok.com/@north.johnny">TikTok</a>).</p>'
 )
 
-PAGE_KEYS = ["home", "foto", "booking", "about", "impressum"]
+PAGE_KEYS = ["home", "foto", "about", "impressum"]
 
 # Aus welchen Wix-Seiten die Foto-Bibliothek entsteht und welchen Tag die Fotos
 # bekommen. Bei "other" bestimmt die Überschrift des Abschnitts den Tag.
@@ -123,8 +123,6 @@ HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 
 # Texte, die auf jeder Wix-Seite stehen und zur Fußzeile gehören.
 BOILERPLATE = re.compile(r"^(download$|handy wallpaper|zum download|©|impressum / datenschutz)", re.I)
-# Zeilen der Booking-Seite, die im neuen Aufbau aus den Einstellungen kommen.
-CONTACT_LINE = re.compile(r"(@|^\+?[\d\s/()-]{7,}$|^kontakt$|nachricht wurde gesendet)", re.I)
 
 
 def wix_id(value):
@@ -178,7 +176,6 @@ class Command(BaseCommand):
         steps = {
             "home": lambda: self.import_home(HomePage.objects.get(pk=site.root_page_id)),
             "foto": lambda: self.import_library(pages.get("foto")),
-            "booking": lambda: self.import_booking(pages.get("booking")),
             "about": lambda: self.import_about(pages.get("about")),
             "impressum": lambda: self.import_standard(pages.get("impressum"), "impressum"),
         }
@@ -439,28 +436,6 @@ class Command(BaseCommand):
         # Nachgeladene Galeriebilder bekommen den Tag des letzten Abschnitts.
         pairs += [(entry, tag) for entry in self.extra_entries(key, seen)]
         return pairs
-
-    # ------------------------------------------------------------------ Booking
-
-    def import_booking(self, page):
-        if self.skip(page, "booking", page is not None and (page.intro or page.strip_images.exists())):
-            return
-        content = self.content("booking")
-        if not self.texts_missing("booking"):
-            page.intro = "".join(
-                f"<p>{item['html']}</p>"
-                for item in content
-                if item["type"] == "text"
-                and item["tag"] in HEADING_TAGS | {"p"}
-                and not CONTACT_LINE.search(item["text"])
-            )
-            fields = [item["label"] or item["name"] for item in content if item["type"] == "field"]
-            if fields:
-                self.stdout.write(f"   Formularfelder bei Wix: {', '.join(fields)}")
-        images = self.images("booking", self.image_entries("booking"), page.title, self.collection(page.title))
-        page.strip_images = [BookingStripImage(image=image, sort_order=n) for n, image in enumerate(images)]
-        self.stdout.write(self.style.SUCCESS(f"   Einleitung {'ja' if page.intro else 'nein'}, {len(images)} Bilder"))
-        self.publish(page)
 
     # -------------------------------------------------------------------- About
 
