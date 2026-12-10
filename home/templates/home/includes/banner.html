@@ -1,0 +1,16 @@
+{% load wagtailimages_tags core_tags %}
+{# Balken über die volle Breite: Text links, Knopf rechts (Handy: untereinander). quiet = Knopf mit Rahmen statt gefüllt. #}
+<div class="relative overflow-hidden bg-panel">
+    {% if image %}
+    {% srcset_image image width-{960,1920} format-webp sizes="100vw" alt="" loading="lazy" style=image|focal_position class="absolute inset-0 size-full object-cover" %}
+    <span class="absolute inset-0 bg-paper/75" aria-hidden="true"></span>
+    {% endif %}
+    <div class="relative flex flex-col gap-6 px-6 py-12 md:flex-row md:items-center md:justify-between md:px-12 md:py-16">
+        <div>
+            <h2 class="font-display text-2xl font-semibold md:text-3xl">{{ heading }}</h2>
+            {% if text %}<p class="mt-2 max-w-xl text-ink/75">{{ text }}</p>{% endif %}
+        </div>
+        <a href="{{ url }}" {% if external %}rel="noopener" target="_blank"{% endif %}
+           class="inline-block shrink-0 self-start px-8 py-3.5 text-sm font-medium uppercase tracking-[0.18em] transition-colors md:self-auto {% if quiet %}border border-ink/60 hover:border-ink hover:bg-ink hover:text-paper{% else %}bg-accent text-ink hover:bg-accent-light{% endif %}">{{ button }}</a>
+    </div>
+</div>

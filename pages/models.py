@@ -1,6 +1,6 @@
 from django.db import models
 from modelcluster.fields import ParentalKey
-from wagtail.admin.panels import FieldPanel, InlinePanel, MultipleChooserPanel
+from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel, MultipleChooserPanel
 from wagtail.fields import RichTextField
 from wagtail.images import get_image_model_string
 from wagtail.models import Orderable, Page
@@ -118,8 +118,106 @@ class AboutPage(Page):
             self.image.get_renditions(*image_specs.PORTRAIT)
 
 
+def _image(label, help_text=""):
+    return models.ForeignKey(
+        get_image_model_string(),
+        verbose_name=label,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text=help_text,
+    )
+
+
+def _video(label, help_text="MP4-Datei, unter Dokumente hochladen."):
+    return models.ForeignKey(
+        "wagtaildocs.Document",
+        verbose_name=label,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text=help_text,
+    )
+
+
+class OtherPage(Page):
+    """Alles außer Fotografie: Video, Social, Cinemagramme und Prints.
+
+    Jeder Abschnitt hat einen Anker (#video, #social, #cinemagramme, #prints),
+    die Kacheln der Startseite springen direkt dorthin.
+    """
+
+    intro = RichTextField("Einleitung", blank=True, features=SIMPLE_FEATURES)
+
+    video_text = RichTextField("Text", blank=True, features=SIMPLE_FEATURES)
+    video_showreel = _video("Showreel")
+    video_poster = _image("Standbild", "Erscheint, bevor das Video startet.")
+
+    social_text = RichTextField("Text", blank=True, features=SIMPLE_FEATURES)
+    social_showreel = _video("Showreel", "MP4-Datei im Hochformat, unter Dokumente hochladen.")
+    social_poster = _image("Standbild", "Erscheint, bevor das Video startet.")
+
+    cinemagram_text = RichTextField("Text", blank=True, features=SIMPLE_FEATURES)
+
+    prints_text = RichTextField("Text", blank=True, features=SIMPLE_FEATURES)
+    prints_image = _image("Bild")
+
+    content_panels = Page.content_panels + [
+        FieldPanel("intro"),
+        MultiFieldPanel(
+            [FieldPanel("video_text"), FieldPanel("video_showreel"), FieldPanel("video_poster")],
+            heading="Video",
+        ),
+        MultiFieldPanel(
+            [FieldPanel("social_text"), FieldPanel("social_showreel"), FieldPanel("social_poster")],
+            heading="Social",
+        ),
+        FieldPanel("cinemagram_text", heading="Cinemagramme: Text"),
+        InlinePanel("cinemagrams", heading="Cinemagramme", label="Cinemagramm"),
+        MultiFieldPanel(
+            [FieldPanel("prints_text"), FieldPanel("prints_image")],
+            heading="Prints",
+            help_text="Der Knopf führt zum Shop (Einstellungen -> Kopf- und Fußzeile -> Shop).",
+        ),
+    ]
+
+    parent_page_types = ["home.HomePage"]
+    subpage_types = []
+
+    class Meta:
+        verbose_name = "Other-Seite"
+        verbose_name_plural = "Other-Seiten"
+
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        context["cinemagrams"] = self.cinemagrams.select_related("video", "poster")
+        context["sections"] = [
+            ("video", "Video"), ("social", "Social"), ("cinemagramme", "Cinemagramme"), ("prints", "Prints"),
+        ]
+        return context
+
+
+class Cinemagram(Orderable):
+    """Kurzes Video in Dauerschleife, ohne Ton, startet von selbst."""
+
+    page = ParentalKey(OtherPage, on_delete=models.CASCADE, related_name="cinemagrams")
+    video = models.ForeignKey(
+        "wagtaildocs.Document",
+        verbose_name="Video",
+        on_delete=models.CASCADE,
+        related_name="+",
+        help_text="Kurze MP4-Datei, ohne Ton.",
+    )
+    poster = _image("Standbild", "Erscheint, solange das Video lädt.")
+    caption = models.CharField("Bildunterschrift", max_length=150, blank=True)
+
+    panels = [FieldPanel("video"), FieldPanel("poster"), FieldPanel("caption")]
+
+
 class BookingPage(Page):
-    """Terminbuchung und Nachrichtenformular.
+    """Kontaktseite: Termin vereinbaren, anrufen oder Nachricht schreiben.
 
     Die Texte stehen vorerst im Template, die freien Zeiten liefert
     pages/booking.py. E-Mail und Telefon kommen aus Einstellungen ->
@@ -130,8 +228,16 @@ class BookingPage(Page):
     subpage_types = []
 
     class Meta:
-        verbose_name = "Booking-Seite"
-        verbose_name_plural = "Booking-Seiten"
+        verbose_name = "Kontaktseite"
+        verbose_name_plural = "Kontaktseiten"
+
+    # Arten von Terminen: (Wert im Formular, Anzeige).
+    BOOKING_TYPES = [("video", "Videocall"), ("phone", "Telefonat"), ("onsite", "Vor Ort")]
+
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        context["booking_types"] = self.BOOKING_TYPES
+        return context
 
 
 class StandardPage(Page):

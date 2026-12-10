@@ -47,7 +47,7 @@ class SiteSettings(BaseSiteSetting, ClusterableModel):
         max_length=150,
         blank=True,
         default="Outdoor- und Werbefotografie",
-        help_text="Erscheint nur auf größeren Bildschirmen, auf dem Handy nicht.",
+        help_text="Kleine Zeile unter dem Namen oben links.",
     )
 
     booking_page = models.ForeignKey(
@@ -57,9 +57,9 @@ class SiteSettings(BaseSiteSetting, ClusterableModel):
         blank=True,
         on_delete=models.SET_NULL,
         related_name="+",
-        help_text="Der Knopf führt hierhin. Die Seite steht dann nicht mehr als normaler Menüpunkt im Menü.",
+        help_text="Die Kontaktseite. Der Aufruf über der Fußzeile und der Kontakt-Balken der Startseite führen hierhin.",
     )
-    booking_button_text = models.CharField("Text auf dem Knopf", max_length=40, default="Termin buchen")
+    booking_button_text = models.CharField("Text auf dem Knopf", max_length=40, default="Lass uns sprechen")
     booking_cta_heading = models.CharField(
         "Überschrift über der Fußzeile", max_length=100, blank=True, default="Lust auf ein Shooting?"
     )
@@ -69,6 +69,13 @@ class SiteSettings(BaseSiteSetting, ClusterableModel):
         blank=True,
         default="Kurzes Telefonat, kostenlos & unverbindlich.",
     )
+
+    shop_url = models.URLField(
+        "Adresse des Shops",
+        blank=True,
+        help_text="Der Print-Shop (North & Berg). Leer lassen, solange es ihn noch nicht gibt.",
+    )
+    shop_link_text = models.CharField("Linktext zum Shop", max_length=60, default="Zum Shop")
 
     contact_name = models.CharField("Name / Firma", max_length=100, blank=True)
     street = models.CharField("Straße und Hausnummer", max_length=100, blank=True)
@@ -115,8 +122,12 @@ class SiteSettings(BaseSiteSetting, ClusterableModel):
                 FieldPanel("booking_cta_heading"),
                 FieldPanel("booking_cta_text"),
             ],
-            heading="Termin-Knopf",
-            help_text="Knopf rechts im Menü und über der Fußzeile (nicht auf der Seite selbst).",
+            heading="Kontakt-Aufruf",
+            help_text="Aufruf über der Fußzeile (nicht auf der Startseite und der Kontaktseite selbst).",
+        ),
+        MultiFieldPanel(
+            [FieldPanel("shop_url"), FieldPanel("shop_link_text")],
+            heading="Shop",
         ),
         MultiFieldPanel(
             [

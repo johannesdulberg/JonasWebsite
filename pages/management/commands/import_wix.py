@@ -367,6 +367,12 @@ class Command(BaseCommand):
             setattr(home, relation, [model(image=image, sort_order=n) for n, image in enumerate(images)])
             self.stdout.write(self.style.SUCCESS(f"   Galerie {label}: {len(images)} Bilder"))
             changed = True
+        # Das erste Bild der oberen Galerie wird Titelbild, solange keins gewählt ist.
+        first = home.top_gallery_images.order_by("sort_order").first()
+        if home.hero_image_id is None and first is not None:
+            home.hero_image = first.image
+            self.stdout.write(self.style.SUCCESS("   Titelbild: erstes Bild der oberen Galerie"))
+            changed = True
         if changed:
             self.publish(home)
         else:

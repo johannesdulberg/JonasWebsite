@@ -7,6 +7,10 @@
 */
 @import "tailwindcss" source("../..");
 
+html {
+  color-scheme: dark;
+}
+
 /* Erzeugte und hochgeladene Dateien nicht durchsuchen. */
 @source not "../../static";
 @source not "../../media";
@@ -38,20 +42,57 @@
 
 /*
   Farben und Schriften der Seite an einer Stelle, abgelesen aus den Screenshots
-  der Wix-Seite. In Templates als Klassen nutzbar, z. B. bg-paper, text-ink,
-  text-accent, font-display.
+  der Mockups (dunkles Design). In Templates als Klassen nutzbar, z. B.
+  bg-paper (Hintergrund), text-ink (Text), text-accent, font-display.
 */
 @theme {
-  --color-paper: #ffffff;
-  --color-ink: #000000;
-  --color-accent: #894240; /* aktiver Menüpunkt, Hover */
-  --color-muted: #6b6b6b;
-  --color-line: #e6e6e6;
+  --color-paper: #121314; /* Hintergrund */
+  --color-panel: #1b1c1e; /* Flächen, Karten */
+  --color-ink: #f2efe9; /* Text */
+  --color-accent: #9c3b32; /* Knöpfe, aktiver Menüpunkt, Hover */
+  --color-accent-light: #c4594d; /* Akzent als Text auf dunklem Grund */
+  --color-muted: #9a9894;
+  --color-line: #2c2d30;
 
   /* Fließtext und Navigation. Avenir nur als Ersatz, falls die Schriftdatei nicht lädt. */
   --font-sans: "Nunito Sans", "Avenir Next", Avenir, ui-sans-serif, system-ui, sans-serif;
   /* Schriftzug im Kopf. */
   --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Überschrift eines Abschnitts (Other-Seite). */
+@utility section-heading {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+/* Die drei Wege auf der Kontaktseite. */
+@utility contact-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.25rem;
+  text-align: center;
+  @media (width >= 48rem) {
+    padding: 2rem 1.25rem;
+  }
+  border: 1px solid var(--color-line);
+  background-color: var(--color-panel);
+  transition: border-color 150ms, background-color 150ms;
+  &:hover {
+    border-color: var(--color-ink);
+  }
+}
+
+@utility contact-card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* Scrollbalken ausblenden, Scrollen bleibt möglich (für die Bildreihen). */
@@ -92,7 +133,7 @@
     transition: color 150ms;
   }
   & a:hover {
-    color: var(--color-accent);
+    color: var(--color-accent-light);
   }
   & ul,
   & ol {

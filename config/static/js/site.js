@@ -62,7 +62,7 @@ document.querySelectorAll("form[data-inactive-form]").forEach((form) => {
 
     const icon = (path) =>
         `<svg class="size-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="${path}" /></svg>`;
-    const buttonClass = "absolute flex size-12 items-center justify-center transition-colors hover:text-accent";
+    const buttonClass = "absolute flex size-12 items-center justify-center transition-colors hover:text-accent-light";
 
     const dialog = document.createElement("dialog");
     dialog.setAttribute("aria-label", "Großansicht");

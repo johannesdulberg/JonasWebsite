@@ -3,6 +3,7 @@
 set -e
 
 python manage.py migrate --noinput
+python manage.py update_structure
 
 # In Produktion liefert nginx die statischen Dateien aus dem Volume aus.
 # In der Entwicklung macht das der Django-Entwicklungsserver selbst.

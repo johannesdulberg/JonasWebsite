@@ -6,22 +6,72 @@ Wird von seed_site (Grundgerüst) und import_wix (Inhalte) benutzt.
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
+from wagtail.contrib.redirects.models import Redirect
 from wagtail.models import Page
 
 from core.models import SiteSettings
-from home.models import HomePage
+from home.models import HomePage, HomeTile
 
-from .models import AboutPage, BookingPage, PhotoLibraryPage, StandardPage
+from .models import AboutPage, BookingPage, OtherPage, PhotoLibraryPage, StandardPage
 
 # (Titel, Slug, im Menü anzeigen, Seitentyp). Reihenfolge = Reihenfolge im Menü.
 PAGES = [
     ("Foto", "foto", True, PhotoLibraryPage),
-    ("Video", "video", True, StandardPage),
-    ("Social", "social", True, StandardPage),
-    ("Booking", "booking", True, BookingPage),
+    ("Other", "other", True, OtherPage),
     ("About", "about", True, AboutPage),
+    ("Contact", "contact", True, BookingPage),
     ("Impressum", "impressum", False, StandardPage),
 ]
+
+
+# Kacheln der Startseite: (Titel, Slug der Zielseite, Abschnitt).
+TILES = [("Foto", "foto", ""), ("Video", "other", "video"), ("Social", "other", "social"), ("About", "about", "")]
+
+# Seiten, die es früher gab: Slug -> wohin die alte Adresse weiterleitet.
+RETIRED = {"video": "/other/#video", "social": "/other/#social"}
+
+
+def _redirect(site, old_path, page=None, link=""):
+    """Weiterleitung von einer alten Adresse, falls noch keine existiert."""
+    old_path = Redirect.normalise_path(old_path)
+    if not Redirect.objects.filter(old_path=old_path, site=site).exists():
+        Redirect.objects.create(old_path=old_path, site=site, redirect_page=page, redirect_link=link)
+
+
+def restructure(site, log=lambda message: None):
+    """Umbau von Foto/Video/Social/Booking/About auf Foto/Other/About/Contact.
+
+    Booking wird zu Contact (Inhalt bleibt). Video und Social werden
+    zurückgezogen (nicht gelöscht) und leiten auf die Abschnitte der
+    Other-Seite weiter. Läuft beliebig oft, ohne etwas doppelt zu tun.
+    """
+    home = site.root_page
+    children = {child.slug: child for child in home.get_children()}
+
+    booking = children.get("booking")
+    if booking is not None and "contact" not in children and isinstance(booking.specific, BookingPage):
+        page = booking.specific
+        page.title, page.slug, page.draft_title = "Contact", "contact", "Contact"
+        if page.seo_title == "Booking":
+            page.seo_title = ""
+        revision = page.save_revision(log_action=True)
+        if page.live:
+            revision.publish()
+        _redirect(site, "/booking/", page=Page.objects.get(pk=page.pk))
+        log("Booking heißt jetzt Contact (/contact/), /booking/ leitet weiter.")
+
+    for slug, target in RETIRED.items():
+        page = children.get(slug)
+        if page is None or not isinstance(page.specific, StandardPage):
+            continue
+        if page.live or page.show_in_menus:
+            page = page.specific
+            page.show_in_menus = False
+            page.save()
+            if page.live:
+                page.unpublish(log_action=True)
+            log(f"Seite /{slug}/ zurückgezogen, leitet auf {target} weiter.")
+        _redirect(site, f"/{slug}/", link=target)
 
 
 @transaction.atomic
@@ -32,7 +82,8 @@ def ensure_pages(site, log=lambda message: None):
     (als es nur den Typ Startseite gab) werden durch den richtigen Typ ersetzt.
     Seiten, die schon den richtigen Typ haben, bleiben unangetastet.
     """
-    home = site.root_page
+    restructure(site, log)
+    home = Page.objects.get(pk=site.root_page.pk)
     result = {}
 
     for title, slug, in_menu, model in PAGES:
@@ -83,8 +134,22 @@ def ensure_pages(site, log=lambda message: None):
     if settings.legal_page_id is None and "impressum" in result:
         settings.legal_page = Page.objects.get(pk=result["impressum"].pk)
         settings.save()
-    if settings.booking_page_id is None and "booking" in result:
-        settings.booking_page = Page.objects.get(pk=result["booking"].pk)
+    if settings.booking_page_id is None and "contact" in result:
+        settings.booking_page = Page.objects.get(pk=result["contact"].pk)
         settings.save()
 
+    ensure_tiles(site, result)
     return result
+
+
+def ensure_tiles(site, pages):
+    """Legt die vier Kacheln der Startseite an, solange es noch keine gibt."""
+    home = site.root_page.specific
+    if not isinstance(home, HomePage) or home.tiles.exists():
+        return
+    for order, (title, slug, anchor) in enumerate(TILES):
+        if slug in pages:
+            HomeTile.objects.create(
+                page=home, sort_order=order, title=title,
+                link_page=Page.objects.get(pk=pages[slug].pk), anchor=anchor,
+            )

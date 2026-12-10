@@ -39,14 +39,27 @@
 - [ ] **Nachrichten-Formular anschließen.** Name, E-Mail, Nachricht; zeigt
   beim Absenden nur einen Hinweis. Offen: speichern und per E-Mail zustellen,
   Spam-Schutz ohne Fremddienst, Einwilligungs-Hinweis zum Datenschutz.
-- [ ] **Texte der Booking-Seite im Admin pflegbar machen.** Überschrift,
-  Untertitel ("15 Minuten · kostenlos & unverbindlich") usw. stehen vorerst im
-  Template. (Die alten Felder Einleitung, Bildreihe und Überschrift Kontakt sind
+- [ ] **Texte der Kontaktseite im Admin pflegbar machen.** Überschrift,
+  Untertitel usw. stehen vorerst im Template. Die Art des Termins (Videocall,
+  Telefonat, vor Ort) wird gewählt, geht aber noch nirgends hin; vor Ort hat
+  vorerst keinen Umkreis. (Die alten Felder Einleitung, Bildreihe und Überschrift Kontakt sind
   entfernt, 08.12.2026; die leere Sammlung "Booking" im Admin löschen.)
-- [ ] **Inhalte für Video und Social.** Beide Seiten sind leere Textseiten.
-- [ ] **Cinemagramme wieder zeigen.** Sie lagen auf der alten Seite "Other",
-  die mit der Foto-Bibliothek weggefallen ist. Die Videos sind noch unter
-  Dokumente. Wo sie hinkommen, ist offen (siehe WUENSCHE.md, Nr. 12).
+- [ ] **Showreels für Video und Social** (gibt es noch nicht) auf der Seite
+  Other hochladen. Die alten Seiten /video/ und /social/ sind offline und
+  leiten auf die Abschnitte weiter; löschen, wenn alles passt.
+- [ ] **Cinemagramme auf der Seite Other eintragen.** Die Videos liegen noch
+  unter Dokumente (Other bearbeiten -> Cinemagramme).
+- [ ] **KI-Bilder durch echte ersetzen** (Startseite, Other). Prompts in
+  KI-BILDER.md. Die Foto-Seite bleibt bei echten Fotos.
+- [ ] **Shop-Adresse eintragen**, sobald North & Berg läuft (Einstellungen ->
+  Kopf- und Fußzeile -> Shop). Dann zeigen Startseite und Other den Link. Das
+  Shop-Konzept (Stripe + Lexware) gilt jetzt für North & Berg.
+- [ ] **Alte Galerien der Startseite entfernen.** Sie stehen nicht mehr auf der
+  Seite (das erste Bild wurde Titelbild), die Daten sind noch da.
+- [ ] **About-Seite ausbauen:** Wer, Team, Fakten, Arbeitsweise, Kameras,
+  Links zu Instagram/TikTok/YouTube und zum Shop, Kundenlogos.
+- [ ] **Text über der Fußzeile prüfen** ("Lust auf ein Shooting? Kurzes
+  Telefonat …" passt nicht mehr ganz, Einstellungen -> Kontakt-Aufruf).
 - [ ] **Reihenfolge der Fotos in der Bibliothek über Bewertungen.** Jedes Foto
   bekommt im Admin eine Bewertung (z. B. 1 bis 5 Sterne); die Bibliothek zeigt
   die besten zuerst. Idee dazu: Die Bewertung bestimmt auch die Größe in der

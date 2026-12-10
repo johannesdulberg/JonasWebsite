@@ -34,9 +34,11 @@
     <body class="flex min-h-screen flex-col bg-paper text-ink antialiased {% block body_class %}{% endblock %}">
         {% wagtailuserbar %}
 
-        <a href="#inhalt" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-paper focus:px-3 focus:py-2">Zum Inhalt springen</a>
+        <a href="#inhalt" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:px-3 focus:py-2">Zum Inhalt springen</a>
 
         {% include "includes/header.html" %}
+        {# Platz unter der festen Kopfleiste. Die Startseite lässt ihr Titelbild darunter laufen. #}
+        {% block header_spacer %}<div class="h-16 shrink-0 md:h-20" aria-hidden="true"></div>{% endblock %}
         {# Trennlinie unter der Kopfzeile, bisher nur auf der Foto-Seite. #}
         {% block header_divider %}{% endblock %}
 
@@ -44,7 +46,7 @@
             {% block content %}{% endblock %}
         </main>
 
-        {% include "includes/booking_cta.html" %}
+        {% block contact_cta %}{% include "includes/booking_cta.html" %}{% endblock %}
         {% include "includes/footer.html" %}
 
         {# Global javascript #}

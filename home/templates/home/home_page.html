@@ -1,25 +1,68 @@
 {% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags core_tags %}
 
 {% block body_class %}template-homepage{% endblock %}
+{# Das Titelbild läuft unter der festen Kopfleiste durch. #}
+{% block header_spacer %}{% endblock %}
+{# Der Kontakt-Balken steht schon auf der Seite. #}
+{% block contact_cta %}{% endblock %}
 
 {% block content %}
-<h1 class="sr-only">{{ page.title }}</h1>
+{% with site_settings=settings.core.SiteSettings %}
 
-{% if top or bottom %}
-{# Auf dem Handy reichen die Galerien bis an den Rand, ab 980 px sind sie mittig begrenzt wie bei Wix. #}
-<div class="mx-auto max-w-[980px]">
-    {% if top %}
-    {% include "includes/gallery_strip.html" with items=top size="large" label="Galerie 1" %}
+{# Titelbild #}
+<section class="relative flex h-[88svh] min-h-[32rem] items-end overflow-hidden bg-panel">
+    {% if page.hero_image %}
+    {% srcset_image page.hero_image width-{960,1600,2400} format-webp sizes="100vw" alt="" fetchpriority="high" style=page.hero_image|focal_position class="absolute inset-0 size-full object-cover" %}
+    {% else %}
+    <div class="absolute inset-0 bg-gradient-to-br from-[#2a2c2f] via-[#1a1b1d] to-[#3a2421]" aria-hidden="true"></div>
     {% endif %}
-    {% if bottom %}
-    <div class="mt-[clamp(14px,3.3vw,32px)]">
-        {% include "includes/gallery_strip.html" with items=bottom size="small" label="Galerie 2" %}
+    <div class="absolute inset-0 bg-gradient-to-t from-paper via-paper/30 to-paper/40" aria-hidden="true"></div>
+    <div class="relative mx-auto w-full max-w-screen-2xl px-5 pb-14 sm:px-8 md:px-10 md:pb-20">
+        <h1 class="max-w-3xl font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">{{ page.hero_heading }}</h1>
+        {% if page.hero_text %}
+        <p class="mt-5 max-w-xl text-base text-ink/80 md:text-lg">{{ page.hero_text }}</p>
+        {% endif %}
     </div>
-    {% endif %}
-</div>
-{% else %}
-<div class="mx-auto max-w-screen-2xl px-6 py-24 sm:px-8 md:px-10">
-    <p class="text-sm text-muted">Diese Seite hat noch keinen Inhalt.</p>
-</div>
+</section>
+
+{# Kacheln #}
+{% if tiles %}
+<section class="mx-auto max-w-screen-2xl px-5 pt-10 sm:px-8 md:px-10 md:pt-14" aria-label="Bereiche">
+    <ul class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        {% for tile in tiles %}
+        <li>
+            <a {% if tile.href %}href="{{ tile.href }}"{% endif %} class="group relative block aspect-square overflow-hidden bg-panel">
+                {% if tile.image %}
+                {% srcset_image tile.image fill-{400x400,800x800} format-webp sizes="(min-width: 768px) 25vw, 50vw" alt="" loading="lazy" class="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" %}
+                {% endif %}
+                <span class="absolute inset-0 bg-paper/45 transition-colors duration-300 group-hover:bg-paper/25" aria-hidden="true"></span>
+                <span class="absolute inset-0 flex items-center justify-center font-display text-sm font-semibold uppercase tracking-[0.3em] md:text-base">{{ tile.title }}</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
 {% endif %}
+
+{# Kontakt-Balken #}
+{% if site_settings.booking_page and site_settings.booking_page.live %}
+{% pageurl site_settings.booking_page as contact_url %}
+<section class="mx-auto mt-3 max-w-screen-2xl px-5 sm:px-8 md:mt-4 md:px-10">
+    {% include "home/includes/banner.html" with image=page.contact_image heading=page.contact_heading text=page.contact_text button=page.contact_button url=contact_url external=False %}
+</section>
+{% endif %}
+
+{# Print-Balken #}
+{% if site_settings.shop_url or prints_url %}
+<section class="mx-auto mt-3 max-w-screen-2xl px-5 sm:px-8 md:mt-4 md:px-10">
+    {% if site_settings.shop_url %}
+    {% include "home/includes/banner.html" with image=page.print_image heading=page.print_heading text=page.print_text button=site_settings.shop_link_text url=site_settings.shop_url external=True quiet=True %}
+    {% elif prints_url %}
+    {% include "home/includes/banner.html" with image=page.print_image heading=page.print_heading text=page.print_text button="Mehr erfahren" url=prints_url external=False quiet=True %}
+    {% endif %}
+</section>
+{% endif %}
+
+{% endwith %}
 {% endblock content %}

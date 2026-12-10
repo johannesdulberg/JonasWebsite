@@ -1,6 +1,6 @@
 {% load wagtailcore_tags %}
 {% with site_settings=settings.core.SiteSettings %}
-<footer class="mt-24">
+<footer class="mt-24 border-t border-line">
     {# Handy: untereinander und zentriert, Reihenfolge Copyright, Kontakt, Download. Ab md: drei Spalten. #}
     <div class="mx-auto grid max-w-screen-2xl gap-12 px-6 pb-16 pt-12 text-center sm:px-8 md:grid-cols-3 md:gap-8 md:px-10 md:text-left lg:px-24">
 
@@ -9,12 +9,12 @@
             {% if site_settings.footer_download %}
             <a href="{{ site_settings.footer_download.url }}" download
                class="group inline-flex flex-col items-center gap-3 md:flex-row md:items-start md:text-left">
-                <span class="flex h-9 w-14 shrink-0 items-center justify-center border-2 border-ink transition-colors group-hover:border-accent group-hover:text-accent">
+                <span class="flex h-9 w-14 shrink-0 items-center justify-center border-2 border-ink transition-colors group-hover:border-accent-light group-hover:text-accent-light">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M12 3v13M7 11l5 5 5-5M5 21h14" />
                     </svg>
                 </span>
-                <span class="max-w-56 leading-snug transition-colors group-hover:text-accent">{{ site_settings.footer_download_text|default:site_settings.footer_download.title }}</span>
+                <span class="max-w-56 leading-snug transition-colors group-hover:text-accent-light">{{ site_settings.footer_download_text|default:site_settings.footer_download.title }}</span>
             </a>
             {% endif %}
         </div>
@@ -24,7 +24,7 @@
             <p class="tracking-widest">© {% now "Y" %} {{ site_settings.brand_name }}</p>
 
             {% if site_settings.legal_page %}
-            <a class="mt-1 underline underline-offset-4 transition-colors hover:text-accent md:mt-8 md:text-sm" href="{% pageurl site_settings.legal_page %}">{{ site_settings.legal_link_text }}</a>
+            <a class="mt-1 underline underline-offset-4 transition-colors hover:text-accent-light md:mt-8 md:text-sm" href="{% pageurl site_settings.legal_page %}">{{ site_settings.legal_link_text }}</a>
             {% endif %}
 
             {% if site_settings.social_links.all %}
@@ -33,11 +33,11 @@
                 <li>
                     {% if link.icon_path %}
                     <a href="{{ link.url }}" rel="noopener me" aria-label="{{ link.name }}" title="{{ link.name }}"
-                       class="flex size-9 items-center justify-center rounded-full bg-ink text-paper transition-colors hover:bg-accent">
+                       class="flex size-9 items-center justify-center rounded-full bg-white/10 text-ink transition-colors hover:bg-accent">
                         <svg class="size-[1.125rem]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ link.icon_path }}" /></svg>
                     </a>
                     {% else %}
-                    <a href="{{ link.url }}" rel="noopener me" class="text-sm underline underline-offset-4 transition-colors hover:text-accent">{{ link.name }}</a>
+                    <a href="{{ link.url }}" rel="noopener me" class="text-sm underline underline-offset-4 transition-colors hover:text-accent-light">{{ link.name }}</a>
                     {% endif %}
                 </li>
                 {% endfor %}
@@ -51,10 +51,10 @@
             {% if site_settings.street %}<span class="block">{{ site_settings.street }}</span>{% endif %}
             {% if site_settings.postal_code_city %}<span class="block">{{ site_settings.postal_code_city }}</span>{% endif %}
             {% if site_settings.email %}
-            <a class="mt-5 block underline underline-offset-4 transition-colors hover:text-accent" href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a>
+            <a class="mt-5 block underline underline-offset-4 transition-colors hover:text-accent-light" href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a>
             {% endif %}
             {% if site_settings.phone %}
-            <a class="block transition-colors hover:text-accent" href="tel:{{ site_settings.phone|cut:' ' }}">{{ site_settings.phone }}</a>
+            <a class="block transition-colors hover:text-accent-light" href="tel:{{ site_settings.phone|cut:' ' }}">{{ site_settings.phone }}</a>
             {% endif %}
         </address>
     </div>

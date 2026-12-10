@@ -1,3 +1,22 @@
+// Kontaktseite: drei Wege oben (Termin, Anrufen, Nachricht). Ein Klick auf
+// Termin oder Nachricht klappt den jeweiligen Bereich darunter auf.
+(() => {
+    const cards = document.querySelectorAll("[data-contact-choose]");
+    const panels = document.querySelectorAll("[data-contact-panel]");
+    cards.forEach((card) => {
+        card.addEventListener("click", () => {
+            const name = card.dataset.contactChoose;
+            cards.forEach((other) => other.setAttribute("aria-pressed", String(other === card)));
+            panels.forEach((panel) => { panel.hidden = panel.dataset.contactPanel !== name; });
+            const panel = document.querySelector(`[data-contact-panel="${name}"]`);
+            panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    });
+    // Direktlink, z. B. /contact/#kontakt-nachricht
+    const target = location.hash && document.querySelector(`[aria-controls="${location.hash.slice(1)}"]`);
+    if (target) target.click();
+})();
+
 // Terminbuchung.
 //
 // Die freien Zeiten liefert der Server unter data-slots-url (Arbeitszeiten minus
@@ -58,9 +77,9 @@
             button.setAttribute("aria-label", fmtDay(date));
             const selected = sameDay(date, chosenDay);
             button.className = "aspect-square rounded-full text-sm transition-colors " + (
-                selected ? "bg-accent text-paper font-medium"
-                    : free ? "font-medium hover:bg-black/5"
-                        : "text-black/20 cursor-default");
+                selected ? "bg-accent text-ink font-medium"
+                    : free ? "font-medium hover:bg-white/10"
+                        : "text-ink/25 cursor-default");
             if (sameDay(date, today) && !selected) button.classList.add("underline", "underline-offset-4");
             button.addEventListener("click", () => chooseDay(date));
             days.append(button);
@@ -89,7 +108,7 @@
             button.textContent = fmtTime(t);
             const selected = t === chosenTime;
             button.className = "rounded-md border py-2.5 text-sm transition-colors " + (
-                selected ? "border-accent bg-accent text-paper font-medium" : "border-line hover:border-ink");
+                selected ? "border-accent bg-accent text-ink font-medium" : "border-line hover:border-ink");
             button.addEventListener("click", () => chooseTime(t));
             box.append(button);
         });
@@ -136,7 +155,24 @@
         setOpen("slots", open);
         if (open) setOpen("calendar", false);
     });
-    toggles.message.addEventListener("click", () => setOpen("message", !isOpen("message")));
+
+    // ------------------------------------------------------------- Art des Termins
+    // Videocall braucht eine E-Mail (für den Link), Telefonat eine Nummer, vor Ort optional einen Ort.
+    let chosenType = null;
+    const fields = (name) => root.querySelector(`[data-booking-field="${name}"]`);
+    root.querySelectorAll('input[name="booking-type"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+            chosenType = radio;
+            root.querySelector("[data-booking-schedule]").hidden = false;
+            root.querySelector("[data-booking-type-label]").textContent = radio.dataset.label;
+            const type = radio.value;
+            fields("email").hidden = type !== "video";
+            fields("email").querySelector("input").required = type === "video";
+            fields("location").hidden = type !== "onsite";
+            fields("phone").querySelector("input").required = type === "phone";
+            fields("phone").querySelector("[data-optional]").hidden = type === "phone";
+        });
+    });
 
     // ------------------------------------------------------------- Schritt 2
     const step1 = root.querySelector('[data-booking-step="1"]');
@@ -153,6 +189,7 @@
     });
     step2.addEventListener("submit", (event) => {
         event.preventDefault();
+        if (!chosenType) return;
         root.querySelector("[data-booking-note]").hidden = false;
     });
 

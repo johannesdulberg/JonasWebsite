@@ -1,0 +1,14 @@
+{% load wagtailimages_tags %}
+{# Showreel mit Ton und Bedienelementen. Lädt erst beim Abspielen. Ohne Datei: Platzhalter. #}
+{% if video %}
+<video src="{{ video.url }}" controls playsinline preload="none"
+       {% if poster %}poster="{% image_url poster 'width-1600|format-webp' %}"{% endif %}
+       class="block {{ ratio }} w-full bg-panel object-cover"></video>
+{% else %}
+<div class="relative {{ ratio }} w-full overflow-hidden bg-panel">
+    {% if poster %}
+    {% srcset_image poster width-{800,1600} format-webp sizes="100vw" alt="" loading="lazy" class="absolute inset-0 size-full object-cover opacity-50" %}
+    {% endif %}
+    <span class="absolute inset-0 flex items-center justify-center text-xs uppercase tracking-[0.3em] text-ink/70">Showreel kommt bald</span>
+</div>
+{% endif %}

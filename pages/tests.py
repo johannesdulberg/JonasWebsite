@@ -14,7 +14,7 @@ from wagtail.models import Page, Site
 from core.models import SiteSettings
 from home.models import HomePage
 from pages.management.commands.import_wix import HOME_BOTTOM, HOME_TOP
-from pages.models import AboutPage, BookingPage, PhotoLibraryPage, StandardPage
+from pages.models import AboutPage, BookingPage, OtherPage, PhotoLibraryPage, StandardPage
 
 ACCOUNT = "c5ec14"
 
@@ -125,11 +125,9 @@ class ImportWixTests(ImportTestCase):
         # Zweites Bild: Fokuspunkt (0.5, 0.32) auf einem Bild mit 60 x 40 Pixeln.
         self.assertEqual((top[1].image.focal_point_x, top[1].image.focal_point_y), (30, 13))
 
-        html = self.client.get("/").content.decode()
-        self.assertEqual(html.count("data-lightbox-item"), 44)
-        self.assertEqual(html.count("data-lightbox-group"), 2)
-        self.assertIn("fill-320x912", html)
-        self.assertIn("max-2000x2000", html)
+        # Die Galerien stehen nicht mehr auf der Seite, ihr erstes Bild wird Titelbild.
+        self.assertEqual(home.hero_image, top[0].image)
+        self.assertIn("width-2400", self.client.get("/").content.decode())
 
     def library(self):
         return PhotoLibraryPage.objects.get(slug="foto")
@@ -183,13 +181,12 @@ class ImportWixTests(ImportTestCase):
 
         self.assertEqual(
             [page.slug for page in home.get_children().live().in_menu()],
-            ["foto", "video", "social", "booking", "about"],
+            ["foto", "other", "about", "contact"],
         )
         for slug, expected in [
             ("foto", "data-lightbox-item"),
-            ("video", "Video"),
-            ("social", "Social"),
-            ("booking", "data-inactive-form"),
+            ("other", "Cinemagramme"),
+            ("contact", "data-inactive-form"),
             ("about", "Fotografie war"),
             ("impressum", "Datenschutzerklärung"),
         ]:
@@ -213,7 +210,7 @@ class ImportWixTests(ImportTestCase):
 
     def test_placeholders_are_replaced_in_place(self):
         home = self.site.root_page
-        for title in ["Foto", "Video", "Social", "Booking", "About"]:
+        for title in ["Foto", "Other", "About", "Contact"]:
             home.add_child(instance=HomePage(title=title, slug=title.lower(), show_in_menus=True))
         placeholder = home.add_child(instance=HomePage(title="Impressum", slug="impressum"))
         extra = home.add_child(instance=HomePage(title="Eigene Seite", slug="eigene", show_in_menus=True))
@@ -229,10 +226,9 @@ class ImportWixTests(ImportTestCase):
             [
                 ("eigene", "HomePage"),
                 ("foto", "PhotoLibraryPage"),
-                ("video", "StandardPage"),
-                ("social", "StandardPage"),
-                ("booking", "BookingPage"),
+                ("other", "OtherPage"),
                 ("about", "AboutPage"),
+                ("contact", "BookingPage"),
                 ("impressum", "StandardPage"),
             ],
         )
@@ -250,7 +246,7 @@ class ImportWixTests(ImportTestCase):
         self.run_import("--seite", "impressum")
         self.assertEqual(
             [page.slug for page in Page.objects.get(pk=home.pk).get_children().in_menu()],
-            ["foto", "video", "social", "booking", "about"],
+            ["foto", "other", "about", "contact"],
         )
 
     def test_half_created_page_is_repaired(self):

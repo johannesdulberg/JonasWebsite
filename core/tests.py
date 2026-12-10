@@ -32,23 +32,27 @@ class HeaderFooterTests(TestCase):
         self.assertEqual(nav.count('aria-current="page"'), 1)
         self.assertRegex(nav, r'aria-current="page">Commercial</a>')
 
-    def test_booking_page_becomes_button(self):
-        termin = self.home.add_child(
-            instance=HomePage(title="Booking", slug="booking", show_in_menus=True)
+    def test_contact_page_is_normal_menu_item_with_cta(self):
+        from pages.models import StandardPage
+
+        contact = self.home.add_child(
+            instance=StandardPage(title="Contact", slug="contact", show_in_menus=True)
         )
         settings = SiteSettings.for_site(self.site)
-        settings.booking_page = Page.objects.get(pk=termin.pk)
+        settings.booking_page = Page.objects.get(pk=contact.pk)
         settings.save()
 
-        html = self.client.get("/commercial/").content.decode()
+        self.home.add_child(instance=StandardPage(title="Text", slug="text"))
+        html = self.client.get("/text/").content.decode()
         nav = html[html.index('id="main-nav"') : html.index("</nav>")]
-        self.assertNotIn(">Booking</a>", nav)
-        self.assertIn("data-booking-button", nav)
-        self.assertEqual(html.count('href="/booking/"'), 2)  # Menü und über der Fußzeile
+        self.assertIn(">Contact</a>", nav)
+        self.assertNotIn("data-booking-button", html)
+        self.assertEqual(html.count('href="/contact/"'), 2)  # Menü und Aufruf über der Fußzeile
+        self.assertIn("Lust auf ein Shooting?", html)
 
-        html = self.client.get("/booking/").content.decode()
-        self.assertEqual(html.count('href="/booking/"'), 1)  # nur im Menü, als aktiv markiert
-        self.assertIn("Lust auf ein Shooting?", self.client.get("/").content.decode())
+        # Nicht auf der Kontaktseite selbst.
+        html = self.client.get("/contact/").content.decode()
+        self.assertEqual(html.count('href="/contact/"'), 1)
         self.assertNotIn("Lust auf ein Shooting?", html)
 
     def test_footer_shows_settings(self):
@@ -120,14 +124,14 @@ class SeedSiteTests(TestCase):
         site = Site.objects.get(is_default_site=True)
         menu = site.root_page.get_children().live().in_menu()
         self.assertEqual(
-            [page.title for page in menu], ["Foto", "Video", "Social", "Booking", "About"]
+            [page.title for page in menu], ["Foto", "Other", "About", "Contact"]
         )
         settings = SiteSettings.for_site(site)
         self.assertEqual(settings.postal_code_city, "59494 Soest")
         self.assertEqual(settings.legal_page.slug, "impressum")
         self.assertEqual(
             [page.specific_class.__name__ for page in site.root_page.get_children()],
-            ["PhotoLibraryPage", "StandardPage", "StandardPage", "BookingPage", "AboutPage", "StandardPage"],
+            ["PhotoLibraryPage", "OtherPage", "AboutPage", "BookingPage", "StandardPage"],
         )
         self.assertIsNotNone(settings.footer_download)
         self.assertEqual(
