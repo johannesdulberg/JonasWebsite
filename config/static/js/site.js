@@ -228,8 +228,15 @@ document.querySelectorAll("form[data-inactive-form]").forEach((form) => {
             if (link.dataset.filter === slug) link.setAttribute("aria-current", "true");
             else link.removeAttribute("aria-current");
         });
+        // Titelbild des Filters einblenden; ohne eigenes bleibt das von "Alle".
+        const heroes = [...document.querySelectorAll("[data-filter-hero]")];
+        const hero = heroes.find((img) => img.dataset.filterHero === slug) || heroes.find((img) => img.dataset.filterHero === "");
+        heroes.forEach((img) => img.classList.toggle("opacity-0", img !== hero));
         const count = document.querySelector("[data-filter-count]");
-        if (count) count.textContent = items.filter((item) => !item.hidden).length;
+        const shown = items.filter((item) => !item.hidden).length;
+        if (count) count.textContent = shown;
+        const word = document.querySelector("[data-filter-count-word]");
+        if (word) word.textContent = shown === 1 ? "Ergebnis" : "Ergebnisse";
         layout();
     };
 

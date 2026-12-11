@@ -113,3 +113,30 @@ class PlaceholderImagesTests(TestCase):
             self.assertIsNotNone(OtherPage.objects.get(slug="other").prints_image)
             html = self.client.get("/").content.decode()
             self.assertIn("titelbild", html)
+
+
+class FilterHeroTests(TestCase):
+    def test_each_filter_gets_its_own_hero(self):
+        import tempfile
+
+        from django.test import override_settings
+        from taggit.models import Tag
+        from wagtail.images import get_image_model
+
+        from pages.models import LibraryFilter, LibraryPhoto, PhotoLibraryPage
+
+        site = Site.objects.get(is_default_site=True)
+        ensure_pages(site)
+        with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            call_command("platzhalter_bilder", stdout=open("/dev/null", "w"))
+            page = PhotoLibraryPage.objects.get(slug="foto")
+            first, second = get_image_model().objects.order_by("pk")[:2]
+            second.tags.add("Reitsport")
+            LibraryPhoto.objects.create(page=page, image=first, sort_order=0)
+            LibraryPhoto.objects.create(page=page, image=second, sort_order=1)
+            LibraryFilter.objects.create(page=page, tag=Tag.objects.get(name="Reitsport"))
+
+            html = self.client.get("/foto/").content.decode()
+            self.assertIn('data-filter-hero=""', html)
+            self.assertIn('data-filter-hero="reitsport"', html)
+            self.assertIn("2 <span data-filter-count-word>Ergebnisse", html.replace("</span> <span", " <span"))

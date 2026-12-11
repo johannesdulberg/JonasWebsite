@@ -7,14 +7,19 @@
 {% block content %}
 {# Titelbild mit Überschrift, Anzahl und Filterleiste #}
 <section class="relative flex min-h-[26rem] items-end overflow-hidden bg-panel md:min-h-[32rem]">
-    {% if hero %}
-    {% srcset_image hero width-{960,1600,2400} format-webp sizes="100vw" alt="" fetchpriority="high" style=hero|focal_position class="absolute inset-0 size-full object-cover" %}
+    {# Je Filter ein Titelbild. site.js blendet beim Filtern über. #}
+    {% for hero in heroes %}
+    {% if hero.active %}
+    {% srcset_image hero.image width-{960,1600,2400} format-webp sizes="100vw" alt="" fetchpriority="high" data-filter-hero=hero.slug style=hero.image|focal_position class="absolute inset-0 size-full object-cover transition-opacity duration-700" %}
+    {% else %}
+    {% srcset_image hero.image width-{960,1600,2400} format-webp sizes="100vw" alt="" loading="lazy" data-filter-hero=hero.slug style=hero.image|focal_position class="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-700" %}
     {% endif %}
+    {% endfor %}
     <div class="absolute inset-0 bg-gradient-to-t from-paper/90 via-paper/20 to-paper/40" aria-hidden="true"></div>
     <div class="page-frame relative pb-8 pt-28 md:pb-12">
         <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
             <h1 class="page-title">{{ page.title }}</h1>
-            <p class="text-sm text-ink/80"><span data-filter-count>{{ visible_count }}</span> Ergebnisse</p>
+            <p class="text-sm text-ink/80"><span data-filter-count>{{ visible_count }}</span> <span data-filter-count-word>Ergebnis{{ visible_count|pluralize:"se" }}</span></p>
         </div>
         <span class="mt-3 block h-0.5 w-10 bg-accent" aria-hidden="true"></span>
         {% if page.intro %}<div class="rich-text mt-4 max-w-2xl text-ink/80">{{ page.intro|richtext }}</div>{% endif %}

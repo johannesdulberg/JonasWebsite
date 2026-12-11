@@ -29,7 +29,7 @@ class PhotoLibraryPage(Page):
         blank=True,
         on_delete=models.SET_NULL,
         related_name="+",
-        help_text="Breites Bild hinter der Überschrift. Leer: das erste Foto der Bibliothek.",
+        help_text="Breites Bild hinter der Überschrift bei \"Alle\". Leer: das erste Foto der Bibliothek. Jeder Filter kann ein eigenes haben.",
     )
 
     content_panels = Page.content_panels + [
@@ -67,8 +67,15 @@ class PhotoLibraryPage(Page):
             photo.visible = not active or active in photo.tag_slugs
 
         visible_count = sum(photo.visible for photo in photos)
-        hero = self.hero_image or next((photo.image for photo in photos), None)
-        context.update(filters=filters, photos=photos, active_filter=active, visible_count=visible_count, hero=hero)
+        # Titelbilder: eins für "Alle" und eins je Filter. Ohne eigene Wahl das erste passende Foto.
+        heroes = [("", self.hero_image or next((photo.image for photo in photos), None))]
+        for f in filters:
+            first = next((photo.image for photo in photos if f.tag.slug in photo.tag_slugs), None)
+            heroes.append((f.tag.slug, f.hero_image or first))
+        heroes = [{"slug": slug, "image": image, "active": slug == active} for slug, image in heroes if image]
+        context.update(
+            filters=filters, photos=photos, active_filter=active, visible_count=visible_count, heroes=heroes
+        )
         return context
 
     def warm_renditions(self):
@@ -81,8 +88,17 @@ class LibraryFilter(Orderable):
     label = models.CharField(
         "Beschriftung", max_length=40, blank=True, help_text="Leer lassen, um den Namen des Tags zu zeigen."
     )
+    hero_image = models.ForeignKey(
+        get_image_model_string(),
+        verbose_name="Titelbild",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="Erscheint oben, wenn dieser Filter gewählt ist. Leer: das erste Foto mit diesem Tag.",
+    )
 
-    panels = [FieldPanel("tag"), FieldPanel("label")]
+    panels = [FieldPanel("tag"), FieldPanel("label"), FieldPanel("hero_image")]
 
     class Meta(Orderable.Meta):
         verbose_name = "Filter"
