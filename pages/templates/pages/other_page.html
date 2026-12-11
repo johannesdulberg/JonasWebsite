@@ -7,9 +7,10 @@
     {% include "includes/page_heading.html" with title=page.title intro=page.intro %}
 
     {# Sprungmarken zu den Abschnitten #}
-    <nav aria-label="Abschnitte" class="mt-8 flex flex-wrap gap-2">
+    <nav aria-label="Abschnitte"
+         class="no-scrollbar mt-8 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-white/10 p-1.5">
         {% for anchor, label in sections %}
-        <a href="#{{ anchor }}" class="pill">{{ label }}</a>
+        <a href="#{{ anchor }}" class="filter-pill">{{ label }}</a>
         {% endfor %}
     </nav>
 
