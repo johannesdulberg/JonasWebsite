@@ -92,3 +92,24 @@ class NewPagesTests(TestCase):
         nav = html[html.index('id="main-nav"') : html.index("</nav>")]
         self.assertRegex(nav, r'aria-current="page">Contact</a>')
         self.assertIsInstance(OtherPage.objects.get(slug="other"), OtherPage)
+
+
+class PlaceholderImagesTests(TestCase):
+    def test_sets_images_once(self):
+        import tempfile
+
+        from django.test import override_settings
+        from wagtail.images import get_image_model
+
+        site = Site.objects.get(is_default_site=True)
+        ensure_pages(site)
+        with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            call_command("platzhalter_bilder", stdout=open("/dev/null", "w"))
+            call_command("platzhalter_bilder", "--ersetzen", stdout=open("/dev/null", "w"))
+            self.assertEqual(get_image_model().objects.count(), 7)
+            home = HomePage.objects.get(pk=site.root_page.pk)
+            self.assertEqual(home.hero_image.title, "KI: Wanderer im Nebel")
+            self.assertTrue(all(tile.image_id for tile in home.tiles.all()))
+            self.assertIsNotNone(OtherPage.objects.get(slug="other").prints_image)
+            html = self.client.get("/").content.decode()
+            self.assertIn("titelbild-wanderer", html)
