@@ -108,7 +108,7 @@ class PlaceholderImagesTests(TestCase):
             call_command("platzhalter_bilder", "--ersetzen", stdout=open("/dev/null", "w"))
             self.assertEqual(get_image_model().objects.count(), 7)
             home = HomePage.objects.get(pk=site.root_page.pk)
-            self.assertEqual(home.hero_image.title, "KI: Titelbild")
+            self.assertEqual(home.hero_image.title, "Startseite: Titelbild")
             self.assertTrue(all(tile.image_id for tile in home.tiles.all()))
             self.assertIsNotNone(OtherPage.objects.get(slug="other").prints_image)
             html = self.client.get("/").content.decode()

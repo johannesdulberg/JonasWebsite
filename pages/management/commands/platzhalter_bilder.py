@@ -1,12 +1,12 @@
-"""Setzt die KI-Platzhalterbilder (pages/platzhalter/) auf Startseite und Other.
+"""Setzt die Bilder aus pages/platzhalter/ auf Startseite und Other.
 
     docker compose exec web python manage.py platzhalter_bilder
     docker compose exec web python manage.py platzhalter_bilder --ersetzen
 
 Ohne --ersetzen werden nur leere Felder gefüllt. Mit --ersetzen werden auch
 schon gesetzte Bilder ausgetauscht (z. B. das Titelbild aus der alten Galerie).
-Die Bilder landen in der Sammlung "KI-Platzhalter". Ein Bild wird nur einmal
-hochgeladen; wird eine Datei ausgetauscht, kommt sie als neues Bild dazu. Die Prompts dazu stehen in KI-BILDER.md.
+Die Bilder landen in der Sammlung "Startseite". Ein Bild wird nur einmal
+hochgeladen; wird eine Datei ausgetauscht, kommt sie als neues Bild dazu. Es sind echte Fotos von Jonas.
 """
 
 import hashlib
@@ -24,13 +24,13 @@ FOLDER = Path(__file__).resolve().parents[2] / "platzhalter"
 
 # Datei -> (Titel, Fokus als Mittelpunkt x, y und Breite, Höhe in Pixeln oder None)
 IMAGES = {
-    "titelbild": ("KI: Titelbild", (1380, 500, 320, 700)),
-    "kachel-foto": ("KI: Kachel Foto", (640, 560, 1100, 800)),
-    "kachel-video": ("KI: Kachel Video", (720, 560, 1000, 800)),
-    "kachel-social": ("KI: Kachel Social", (760, 480, 1000, 700)),
-    "kachel-about": ("KI: Kachel About", (700, 520, 700, 900)),
-    "balken-kontakt": ("KI: Kontakt-Balken", None),
-    "balken-prints": ("KI: Print-Balken", None),
+    "titelbild": ("Startseite: Titelbild", (1020, 700, 240, 260)),
+    "kachel-foto": ("Startseite: Kachel Foto", (1020, 600, 700, 900)),
+    "kachel-video": ("Startseite: Kachel Video", (1170, 850, 360, 500)),
+    "kachel-social": ("Startseite: Kachel Social", (990, 840, 840, 1200)),
+    "kachel-about": ("Startseite: Kachel About", (700, 800, 900, 1100)),
+    "balken-kontakt": ("Startseite: Kontakt-Balken", None),
+    "balken-prints": ("Startseite: Print-Balken", None),
 }
 
 # Kachel-Titel -> Datei
@@ -38,7 +38,7 @@ TILES = {"Foto": "kachel-foto", "Video": "kachel-video", "Social": "kachel-socia
 
 
 class Command(BaseCommand):
-    help = "Setzt die KI-Platzhalterbilder auf Startseite und Other."
+    help = "Setzt die Bilder aus pages/platzhalter/ auf Startseite und Other."
 
     def add_arguments(self, parser):
         parser.add_argument("--ersetzen", action="store_true", help="Auch schon gesetzte Bilder austauschen.")
@@ -81,9 +81,9 @@ class Command(BaseCommand):
     def upload(self):
         Image = get_image_model()
         root = Collection.get_first_root_node()
-        collection = root.get_children().filter(name="KI-Platzhalter").first()
+        collection = root.get_children().filter(name="Startseite").first()
         if collection is None:
-            collection = root.add_child(name="KI-Platzhalter")
+            collection = root.add_child(name="Startseite")
 
         images = {}
         for name, (title, focus) in IMAGES.items():
