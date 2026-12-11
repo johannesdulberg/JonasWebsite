@@ -23,13 +23,13 @@ FOLDER = Path(__file__).resolve().parents[2] / "platzhalter"
 
 # Datei -> (Titel, Fokus als Mittelpunkt x, y und Breite, Höhe in Pixeln oder None)
 IMAGES = {
-    "titelbild-wanderer": ("KI: Wanderer im Nebel", None),
-    "kachel-foto": ("KI: Kamera im Regen", (620, 640, 700, 700)),
-    "kachel-video": ("KI: Kinokamera auf Gimbal", (650, 520, 700, 800)),
-    "kachel-social": ("KI: Handy filmt Mountainbiker", (640, 560, 1000, 800)),
-    "kachel-about": ("KI: Fotograf am Bulli", (560, 620, 700, 800)),
-    "balken-kontakt": ("KI: Schreibtisch mit Kamera", None),
-    "balken-prints": ("KI: Gerahmte Prints", None),
+    "titelbild": ("KI: Titelbild", None),
+    "kachel-foto": ("KI: Kachel Foto", (620, 640, 700, 700)),
+    "kachel-video": ("KI: Kachel Video", (650, 520, 700, 800)),
+    "kachel-social": ("KI: Kachel Social", (640, 560, 1000, 800)),
+    "kachel-about": ("KI: Kachel About", (560, 620, 700, 800)),
+    "balken-kontakt": ("KI: Kontakt-Balken", None),
+    "balken-prints": ("KI: Print-Balken", None),
 }
 
 # Kachel-Titel -> Datei
@@ -48,7 +48,7 @@ class Command(BaseCommand):
         images = self.upload()
 
         home = HomePage.objects.get(pk=site.root_page.pk)
-        changed = self.assign(home, "hero_image", images["titelbild-wanderer"])
+        changed = self.assign(home, "hero_image", images["titelbild"])
         changed |= self.assign(home, "contact_image", images["balken-kontakt"])
         changed |= self.assign(home, "print_image", images["balken-prints"])
         tiles = list(home.tiles.all())

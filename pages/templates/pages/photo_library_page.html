@@ -1,23 +1,40 @@
 {% extends "base.html" %}
-{% load wagtailcore_tags core_tags %}
+{% load wagtailcore_tags wagtailimages_tags core_tags %}
+
+{# Das Titelbild läuft unter der festen Kopfleiste durch. #}
+{% block header_spacer %}{% endblock %}
 
 {% block content %}
-<div class="page-frame page-top">
-    <div class="pb-6">
-        {% include "includes/page_heading.html" with title=page.title intro=page.intro %}
+{# Titelbild mit Überschrift, Anzahl und Filterleiste #}
+<section class="relative flex min-h-[26rem] items-end overflow-hidden bg-panel md:min-h-[32rem]">
+    {% if hero %}
+    {% srcset_image hero width-{960,1600,2400} format-webp sizes="100vw" alt="" fetchpriority="high" style=hero|focal_position class="absolute inset-0 size-full object-cover" %}
+    {% endif %}
+    <div class="absolute inset-0 bg-gradient-to-t from-paper/90 via-paper/20 to-paper/40" aria-hidden="true"></div>
+    <div class="page-frame relative pb-8 pt-28 md:pb-12">
+        <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+            <h1 class="page-title">{{ page.title }}</h1>
+            <p class="text-sm text-ink/80"><span data-filter-count>{{ visible_count }}</span> Ergebnisse</p>
+        </div>
+        <span class="mt-3 block h-0.5 w-10 bg-accent" aria-hidden="true"></span>
+        {% if page.intro %}<div class="rich-text mt-4 max-w-2xl text-ink/80">{{ page.intro|richtext }}</div>{% endif %}
 
         {% if filters %}
         {# Links funktionieren ohne JavaScript (Seite lädt neu). site.js filtert ohne Neuladen. #}
-        <nav aria-label="Filter" class="mt-6 flex flex-wrap gap-2" data-filter-bar>
+        <nav aria-label="Filter" data-filter-bar
+             class="no-scrollbar mt-6 flex max-w-full gap-1 overflow-x-auto rounded-full bg-white/15 p-1.5 backdrop-blur-md w-fit">
             <a href="{% pageurl page %}" data-filter="" {% if not active_filter %}aria-current="true"{% endif %}
-               class="pill">Alle</a>
+               class="filter-pill">Alle</a>
             {% for filter in filters %}
             <a href="{% pageurl page %}?tag={{ filter.tag.slug }}" data-filter="{{ filter.tag.slug }}" {% if active_filter == filter.tag.slug %}aria-current="true"{% endif %}
-               class="pill">{{ filter.name }}</a>
+               class="filter-pill">{{ filter.name }}</a>
             {% endfor %}
         </nav>
         {% endif %}
     </div>
+</section>
+
+<div class="page-frame pt-6 md:pt-8">
 
     {% if photos %}
     {% comment %}

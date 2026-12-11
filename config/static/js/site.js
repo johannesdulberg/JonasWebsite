@@ -228,6 +228,8 @@ document.querySelectorAll("form[data-inactive-form]").forEach((form) => {
             if (link.dataset.filter === slug) link.setAttribute("aria-current", "true");
             else link.removeAttribute("aria-current");
         });
+        const count = document.querySelector("[data-filter-count]");
+        if (count) count.textContent = items.filter((item) => !item.hidden).length;
         layout();
     };
 

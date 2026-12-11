@@ -22,9 +22,19 @@ class PhotoLibraryPage(Page):
     """
 
     intro = RichTextField("Einleitung", blank=True, features=SIMPLE_FEATURES)
+    hero_image = models.ForeignKey(
+        get_image_model_string(),
+        verbose_name="Titelbild",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="Breites Bild hinter der Überschrift. Leer: das erste Foto der Bibliothek.",
+    )
 
     content_panels = Page.content_panels + [
         FieldPanel("intro"),
+        FieldPanel("hero_image"),
         InlinePanel(
             "filters",
             heading="Filter",
@@ -57,7 +67,8 @@ class PhotoLibraryPage(Page):
             photo.visible = not active or active in photo.tag_slugs
 
         visible_count = sum(photo.visible for photo in photos)
-        context.update(filters=filters, photos=photos, active_filter=active, visible_count=visible_count)
+        hero = self.hero_image or next((photo.image for photo in photos), None)
+        context.update(filters=filters, photos=photos, active_filter=active, visible_count=visible_count, hero=hero)
         return context
 
     def warm_renditions(self):

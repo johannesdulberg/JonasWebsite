@@ -2,39 +2,47 @@
 
 Vorläufige Bilder für alle Stellen außer der Foto-Seite. Sie werden ersetzt,
 sobald echte Fotos da sind. Prompts auf Englisch, weil die Generatoren damit
-zuverlässiger arbeiten. Gemeinsamer Stil, an jeden Prompt anhängen:
+zuverlässiger arbeiten.
 
-> Stil: moody editorial photography, dark and muted color grading, deep
-> shadows, subtle warm red accents, natural light, shot on full-frame camera,
-> 35mm or 50mm lens, fine film grain, photorealistic, no text, no logos, no
-> watermark
+Richtung: hell, warm, einladend, Werbefotografie. Goldene Stunde oder klares
+Tageslicht, echte Menschen in Aktion, kräftige aber natürliche Farben. Kein
+Nebel-Grusel, keine dunklen Räume. Gemeinsamer Stil, an jeden Prompt anhängen:
+
+> Style: bright commercial advertising photography, golden hour sunlight or
+> clear daylight, warm and inviting, vibrant natural colors, crisp detail,
+> high dynamic range, lifestyle campaign look, shot on full-frame camera,
+> photorealistic, no text, no logos, no watermark
 
 Hochladen: Admin -> Bilder, dann Fokuspunkt setzen (wichtig für die
-quadratischen Kacheln).
+quadratischen Kacheln). Oder die Dateien in `pages/platzhalter/` mit gleichem
+Namen ersetzen und `python manage.py platzhalter_bilder --ersetzen` laufen
+lassen (vorher die alten Bilder der Sammlung "KI-Platzhalter" löschen).
 
 ## Startseite
 
-| Stelle | Format | Prompt |
-| --- | --- | --- |
-| Titelbild | 16:9, min. 2400 px breit | A lone hiker standing on a misty ridge in the Sauerland hills at blue hour, dense spruce forest falling away into fog, vast negative space in the upper left for a headline, cinematic wide shot |
-| Kachel FOTO | 1:1 | Close-up of a photographer's hands holding a mirrorless camera, rain drops on the lens hood, blurred dark forest background |
-| Kachel VIDEO | 1:1 | A cinema camera on a gimbal in a dim forest clearing, soft backlight through fog, shallow depth of field |
-| Kachel SOCIAL | 1:1 | A smartphone on a small tripod filming a mountain biker on a dark forest trail, motion blur on the rider, phone screen glowing |
-| Kachel ABOUT | 1:1 | A photographer seen from behind, sitting on the open side door of an old camper van at dusk, camera on his knee, looking at a valley |
-| Kontakt-Balken (Hintergrund) | 21:9 | A dark wooden desk with a notebook, a coffee cup and a camera, warm lamp light in an otherwise dark room, lots of empty space |
-| Print-Balken (Hintergrund) | 21:9 | Large framed landscape prints leaning against a dark concrete wall in a gallery, soft spotlight, one print showing a misty forest |
+| Stelle | Datei | Format | Prompt |
+| --- | --- | --- | --- |
+| Titelbild | titelbild | 16:9, mind. 2400 px breit | A hiker in a red rain jacket standing on a rocky summit at golden hour, warm sun low on the horizon, rolling green hills and a lake far below, wide open sky, person in the right third, lots of calm space on the left for a headline, epic wide campaign shot |
+| Kachel FOTO | kachel-foto | 1:1 | A photographer kneeling in a sunlit alpine meadow shooting a mountain bike rider against the evening sun, warm backlight, lens flare, focus on camera and hands |
+| Kachel VIDEO | kachel-video | 1:1 | A small film crew on a sunny hillside, cinema camera on a gimbal following a trail runner, warm light, behind-the-scenes of an outdoor brand commercial |
+| Kachel SOCIAL | kachel-social | 1:1 | A smiling young woman filming a vertical video of a friend jumping into a clear mountain lake on a bright summer day, phone in focus, joyful mood |
+| Kachel ABOUT | kachel-about | 1:1 | A friendly photographer in his late twenties leaning against an old VW camper van on a sunny meadow, camera in hand, relaxed smile, warm afternoon light |
+| Kontakt-Balken | balken-kontakt | 21:9 | A bright, airy studio desk by a large window, laptop with photo editing open, coffee, camera, plants, morning sunlight, clean and friendly, empty space on the left |
+| Print-Balken | balken-prints | 21:9 | Three large framed landscape prints on a light gallery wall, sunny golden-hour mountain and lake motifs, bright daylight, Scandinavian interior, empty space on the left |
 
 ## Seite Other
 
+Video und Social nutzen vorerst die Bilder der Kacheln, Prints das Bild des
+Print-Balkens. Eigene Standbilder bei Bedarf:
+
 | Stelle | Format | Prompt |
 | --- | --- | --- |
-| Video: Standbild | 16:9 | Behind-the-scenes of a commercial video shoot in the forest at dawn, crew silhouette, cinema camera and LED panel, fog |
-| Social: Standbild | 9:16 | Vertical shot of a trail runner jumping over roots on a forest path, dynamic low angle, dark moody tones |
-| Prints: Bild | 4:3 | A single large framed print of a foggy mountain landscape hanging above a dark sofa in a minimal living room, evening light |
+| Video: Standbild | 16:9 | A cyclist sprinting along a sunny coastal road, shot from a moving car with a cinema camera rig visible in the foreground, warm afternoon light |
+| Social: Standbild | 9:16 | Vertical shot of a smiling climber reaching the top of a sunlit rock face, blue sky, energetic and bright |
 
 ## Bewusst ohne KI
 
-- **Foto-Seite**: nur echte Fotos.
+- **Foto-Seite**: nur echte Fotos (auch das Titelbild oben).
 - **About-Porträt**: besser ein echtes Foto von Jonas. Ein KI-Gesicht auf der
   Vorstellungsseite wirkt schnell unehrlich.
 - **Cinemagramme**: sind ohnehin echte Videos.
