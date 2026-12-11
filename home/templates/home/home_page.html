@@ -17,7 +17,8 @@
     {% else %}
     <div class="absolute inset-0 bg-gradient-to-br from-[#2a2c2f] via-[#1a1b1d] to-[#3a2421]" aria-hidden="true"></div>
     {% endif %}
-    <div class="absolute inset-0 bg-gradient-to-t from-paper via-paper/30 to-paper/40" aria-hidden="true"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-paper via-paper/10 to-transparent" aria-hidden="true"></div>
+    <div class="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-paper/60 to-transparent" aria-hidden="true"></div>
     <div class="relative page-frame pb-14 md:pb-20">
         <h1 class="max-w-3xl font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">{{ page.hero_heading }}</h1>
         {% if page.hero_text %}
@@ -36,8 +37,8 @@
                 {% if tile.image %}
                 {% srcset_image tile.image fill-{400x400,800x800} format-webp sizes="(min-width: 768px) 25vw, 50vw" alt="" loading="lazy" class="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" %}
                 {% endif %}
-                <span class="absolute inset-0 bg-paper/45 transition-colors duration-300 group-hover:bg-paper/25" aria-hidden="true"></span>
-                <span class="absolute inset-0 flex items-center justify-center font-display text-sm font-semibold uppercase tracking-[0.3em] md:text-base">{{ tile.title }}</span>
+                <span class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent transition-opacity duration-300 group-hover:opacity-80" aria-hidden="true"></span>
+                <span class="absolute inset-x-0 bottom-0 flex items-center justify-between p-4 font-display text-sm font-semibold uppercase tracking-[0.3em] md:p-5 md:text-base">{{ tile.title }}<svg class="size-4 transition-transform group-hover:translate-x-1" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></span>
             </a>
         </li>
         {% endfor %}

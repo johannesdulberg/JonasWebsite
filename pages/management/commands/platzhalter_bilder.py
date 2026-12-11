@@ -5,10 +5,11 @@
 
 Ohne --ersetzen werden nur leere Felder gefüllt. Mit --ersetzen werden auch
 schon gesetzte Bilder ausgetauscht (z. B. das Titelbild aus der alten Galerie).
-Die Bilder landen in der Sammlung "KI-Platzhalter" und werden nur einmal
-hochgeladen. Die Prompts dazu stehen in KI-BILDER.md.
+Die Bilder landen in der Sammlung "KI-Platzhalter". Ein Bild wird nur einmal
+hochgeladen; wird eine Datei ausgetauscht, kommt sie als neues Bild dazu. Die Prompts dazu stehen in KI-BILDER.md.
 """
 
+import hashlib
 from pathlib import Path
 
 from django.core.files import File
@@ -23,11 +24,11 @@ FOLDER = Path(__file__).resolve().parents[2] / "platzhalter"
 
 # Datei -> (Titel, Fokus als Mittelpunkt x, y und Breite, Höhe in Pixeln oder None)
 IMAGES = {
-    "titelbild": ("KI: Titelbild", None),
-    "kachel-foto": ("KI: Kachel Foto", (620, 640, 700, 700)),
-    "kachel-video": ("KI: Kachel Video", (650, 520, 700, 800)),
-    "kachel-social": ("KI: Kachel Social", (640, 560, 1000, 800)),
-    "kachel-about": ("KI: Kachel About", (560, 620, 700, 800)),
+    "titelbild": ("KI: Titelbild", (1380, 500, 320, 700)),
+    "kachel-foto": ("KI: Kachel Foto", (640, 560, 1100, 800)),
+    "kachel-video": ("KI: Kachel Video", (720, 560, 1000, 800)),
+    "kachel-social": ("KI: Kachel Social", (760, 480, 1000, 700)),
+    "kachel-about": ("KI: Kachel About", (700, 520, 700, 900)),
     "balken-kontakt": ("KI: Kontakt-Balken", None),
     "balken-prints": ("KI: Print-Balken", None),
 }
@@ -86,10 +87,14 @@ class Command(BaseCommand):
 
         images = {}
         for name, (title, focus) in IMAGES.items():
-            image = Image.objects.filter(title=title, collection=collection).first()
+            path = FOLDER / f"{name}.jpg"
+            file_hash = hashlib.sha1(path.read_bytes()).hexdigest()
+            image = Image.objects.filter(file_hash=file_hash, collection=collection).first()
             if image is None:
-                with open(FOLDER / f"{name}.jpg", "rb") as handle:
-                    image = Image(title=title, collection=collection, file=File(handle, name=f"{name}.jpg"))
+                with open(path, "rb") as handle:
+                    image = Image(
+                        title=title, collection=collection, file=File(handle, name=f"{name}.jpg"), file_hash=file_hash,
+                    )
                     if focus:
                         image.focal_point_x, image.focal_point_y, image.focal_point_width, image.focal_point_height = focus
                     image.save()
