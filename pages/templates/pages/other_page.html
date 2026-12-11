@@ -3,14 +3,13 @@
 
 {% block content %}
 {% with site_settings=settings.core.SiteSettings %}
-<div class="mx-auto max-w-screen-2xl px-5 pt-10 sm:px-8 md:px-10 md:pt-16">
-    <h1 class="font-display text-3xl font-semibold uppercase tracking-[0.2em] md:text-4xl">{{ page.title }}</h1>
-    {% if page.intro %}<div class="rich-text mt-5 max-w-2xl text-ink/80">{{ page.intro|richtext }}</div>{% endif %}
+<div class="page-frame page-top">
+    {% include "includes/page_heading.html" with title=page.title intro=page.intro %}
 
     {# Sprungmarken zu den Abschnitten #}
     <nav aria-label="Abschnitte" class="mt-8 flex flex-wrap gap-2">
         {% for anchor, label in sections %}
-        <a href="#{{ anchor }}" class="border border-line px-4 py-1.5 text-xs uppercase tracking-[0.2em] transition-colors hover:border-ink">{{ label }}</a>
+        <a href="#{{ anchor }}" class="pill">{{ label }}</a>
         {% endfor %}
     </nav>
 

@@ -2,7 +2,7 @@
 {% with site_settings=settings.core.SiteSettings %}
 {# Feste Kopfleiste: Schriftzug links, Menü rechts. Auf dem Handy klappt das Menü unter der Leiste auf. #}
 <header class="fixed inset-x-0 top-0 z-40 border-b border-white/5 bg-paper/85 backdrop-blur-md">
-    <div class="mx-auto flex h-16 max-w-screen-2xl items-center justify-between gap-6 px-5 sm:px-8 md:h-20 md:px-10">
+    <div class="page-frame flex h-16 items-center justify-between gap-6 md:h-20">
         <a href="/" class="block min-w-0" aria-label="{{ site_settings.brand_name }}, zur Startseite">
             <span class="block truncate font-display text-[0.95rem] font-semibold uppercase leading-none tracking-[0.38em] md:text-lg">{{ site_settings.brand_name }}</span>
             {% if site_settings.tagline %}

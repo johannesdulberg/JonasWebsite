@@ -1,22 +1,19 @@
 {% extends "base.html" %}
 {% load wagtailcore_tags core_tags %}
 
-{% block header_divider %}<hr class="border-line">{% endblock %}
-
 {% block content %}
-<div class="mx-auto max-w-7xl px-1.5 md:px-10">
-    <div class="px-4.5 pb-5 pt-8 md:px-0 md:pt-12">
-        <h1 class="text-2xl font-bold md:text-3xl">{{ page.title }}</h1>
-        {% if page.intro %}<div class="rich-text mt-2 max-w-2xl text-muted">{{ page.intro|richtext }}</div>{% endif %}
+<div class="page-frame page-top">
+    <div class="pb-6">
+        {% include "includes/page_heading.html" with title=page.title intro=page.intro %}
 
         {% if filters %}
         {# Links funktionieren ohne JavaScript (Seite lädt neu). site.js filtert ohne Neuladen. #}
         <nav aria-label="Filter" class="mt-6 flex flex-wrap gap-2" data-filter-bar>
             <a href="{% pageurl page %}" data-filter="" {% if not active_filter %}aria-current="true"{% endif %}
-               class="rounded-full border border-ink px-4 py-1.5 text-sm transition-colors aria-[current]:bg-ink aria-[current]:text-paper hover:bg-ink hover:text-paper">Alle</a>
+               class="pill">Alle</a>
             {% for filter in filters %}
             <a href="{% pageurl page %}?tag={{ filter.tag.slug }}" data-filter="{{ filter.tag.slug }}" {% if active_filter == filter.tag.slug %}aria-current="true"{% endif %}
-               class="rounded-full border border-ink px-4 py-1.5 text-sm transition-colors aria-[current]:bg-ink aria-[current]:text-paper hover:bg-ink hover:text-paper">{{ filter.name }}</a>
+               class="pill">{{ filter.name }}</a>
             {% endfor %}
         </nav>
         {% endif %}
@@ -41,9 +38,9 @@
             {% endfor %}
         </ul>
     </div>
-    <p data-collage-empty {% if visible_count %}hidden{% endif %} class="px-4.5 py-16 text-center text-muted md:px-0">Keine Fotos unter diesem Filter.</p>
+    <p data-collage-empty {% if visible_count %}hidden{% endif %} class="py-16 text-center text-muted">Keine Fotos unter diesem Filter.</p>
     {% else %}
-    <p class="px-4.5 py-16 text-sm text-muted md:px-0">Hier sind noch keine Fotos.</p>
+    <p class="py-16 text-sm text-muted">Hier sind noch keine Fotos.</p>
     {% endif %}
 </div>
 {% endblock content %}

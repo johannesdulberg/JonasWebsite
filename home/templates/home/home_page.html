@@ -18,7 +18,7 @@
     <div class="absolute inset-0 bg-gradient-to-br from-[#2a2c2f] via-[#1a1b1d] to-[#3a2421]" aria-hidden="true"></div>
     {% endif %}
     <div class="absolute inset-0 bg-gradient-to-t from-paper via-paper/30 to-paper/40" aria-hidden="true"></div>
-    <div class="relative mx-auto w-full max-w-screen-2xl px-5 pb-14 sm:px-8 md:px-10 md:pb-20">
+    <div class="relative page-frame pb-14 md:pb-20">
         <h1 class="max-w-3xl font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">{{ page.hero_heading }}</h1>
         {% if page.hero_text %}
         <p class="mt-5 max-w-xl text-base text-ink/80 md:text-lg">{{ page.hero_text }}</p>
@@ -28,7 +28,7 @@
 
 {# Kacheln #}
 {% if tiles %}
-<section class="mx-auto max-w-screen-2xl px-5 pt-10 sm:px-8 md:px-10 md:pt-14" aria-label="Bereiche">
+<section class="page-frame pt-10 md:pt-14" aria-label="Bereiche">
     <ul class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         {% for tile in tiles %}
         <li>
@@ -48,14 +48,14 @@
 {# Kontakt-Balken #}
 {% if site_settings.booking_page and site_settings.booking_page.live %}
 {% pageurl site_settings.booking_page as contact_url %}
-<section class="mx-auto mt-3 max-w-screen-2xl px-5 sm:px-8 md:mt-4 md:px-10">
+<section class="page-frame mt-3 md:mt-4">
     {% include "home/includes/banner.html" with image=page.contact_image heading=page.contact_heading text=page.contact_text button=page.contact_button url=contact_url external=False %}
 </section>
 {% endif %}
 
 {# Print-Balken #}
 {% if site_settings.shop_url or prints_url %}
-<section class="mx-auto mt-3 max-w-screen-2xl px-5 sm:px-8 md:mt-4 md:px-10">
+<section class="page-frame mt-3 md:mt-4">
     {% if site_settings.shop_url %}
     {% include "home/includes/banner.html" with image=page.print_image heading=page.print_heading text=page.print_text button=site_settings.shop_link_text url=site_settings.shop_url external=True quiet=True %}
     {% elif prints_url %}

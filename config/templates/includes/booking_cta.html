@@ -3,7 +3,7 @@
 {% if cta_page %}
 {% with site_settings=settings.core.SiteSettings %}
 {# Aufruf über der Fußzeile, auf allen Seiten außer der Termin-Seite selbst. Texte unter Einstellungen -> Kopf- und Fußzeile. #}
-<section class="mx-auto mt-24 w-full max-w-screen-2xl px-6 sm:px-8 md:px-10" aria-label="{{ site_settings.booking_button_text }}">
+<section class="page-frame mt-24" aria-label="{{ site_settings.booking_button_text }}">
     <div class="border-t border-line pt-14 text-center">
         {% if site_settings.booking_cta_heading %}
         <h2 class="font-display text-2xl font-semibold md:text-3xl">{{ site_settings.booking_cta_heading }}</h2>
